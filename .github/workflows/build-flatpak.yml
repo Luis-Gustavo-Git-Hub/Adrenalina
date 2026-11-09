@@ -19,16 +19,18 @@ jobs:
             /usr/local/share/powershell /opt/hostedtoolcache/CodeQL /usr/local/.ghcup
           df -h /
 
-      - name: Install Flatpak build tools
+      - name: Install Flatpak build tools and SDKs
         run: |
           sudo apt-get update
           sudo apt-get install -y flatpak flatpak-builder elfutils xvfb dbus-x11
           sudo flatpak remote-add --system --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
-          sudo tee /usr/local/bin/flatpak-builder >/dev/null <<'EOF'
-          #!/bin/sh
-          exec sudo -E /usr/bin/flatpak-builder "$@"
-          EOF
-          sudo chmod 0755 /usr/local/bin/flatpak-builder
+          sudo flatpak install --system --noninteractive -y flathub \
+            org.gnome.Sdk//51 \
+            org.gnome.Platform//51 \
+            org.freedesktop.Sdk.Extension.rust-stable//26.08 \
+            org.freedesktop.Sdk.Extension.llvm22//26.08 \
+            org.freedesktop.Sdk.Compat.i386//26.08 \
+            org.freedesktop.Sdk.Extension.toolchain-i386//26.08
 
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
