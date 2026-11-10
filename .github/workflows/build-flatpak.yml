@@ -140,6 +140,22 @@ jobs:
           """
               readme_path.write_text(readme.rstrip() + "\n\n" + section)
           PY
+          python3 - <<'PY'
+          from pathlib import Path
+
+          manifest_path = Path("flatpak/io.github.HawkofLight.EmberGPU.yml")
+          manifest = manifest_path.read_text()
+          check_commands = (
+              "      - cargo --offline clippy --locked --workspace --all-targets -- -D warnings\n"
+              "      - cargo --offline test --locked --workspace --all-targets\n"
+          )
+          build_command = "      - cargo --offline build --locked --release -p lact-gui --bin ember-gpu --features lact-daemon/display-info"
+          if "cargo --offline clippy --locked --workspace" not in manifest:
+              if build_command not in manifest:
+                  raise SystemExit("Could not locate the Flatpak Cargo build command")
+              manifest = manifest.replace(build_command, check_commands + build_command, 1)
+              manifest_path.write_text(manifest)
+          PY
           printf '%s\n' 'capture-format-webp = WebP (smaller file)' >> lact-gui/i18n/en/lact_gui.ftl
           printf '%s\n' 'capture-format-webp = WebP (archivo más pequeño)' >> lact-gui/i18n/es/lact_gui.ftl
           printf '%s\n' 'capture-format-webp = WebP (arquivo menor)' >> lact-gui/i18n/pt-BR/lact_gui.ftl
