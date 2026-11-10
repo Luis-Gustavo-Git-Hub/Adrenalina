@@ -46,6 +46,24 @@ jobs:
             git apply --check .github/patches/R3.3-color-tokens.patch
             git apply .github/patches/R3.3-color-tokens.patch
           fi
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          css_path = Path("lact-gui/src/ember.css")
+          css = css_path.read_text()
+          css = re.sub(
+              r"font-size:\s*(\d+)px",
+              lambda match: f"font-size: {max(12, int(match.group(1)))}px",
+              css,
+          )
+          if "scrolledwindow:hover scrollbar" not in css:
+              css += """
+          scrolledwindow scrollbar { opacity: 0; transition: opacity 140ms ease; }
+          scrolledwindow:hover scrollbar { opacity: 1; }
+          """
+          css_path.write_text(css)
+          PY
           printf '%s\n' 'capture-format-webp = WebP (smaller file)' >> lact-gui/i18n/en/lact_gui.ftl
           printf '%s\n' 'capture-format-webp = WebP (archivo más pequeño)' >> lact-gui/i18n/es/lact_gui.ftl
           printf '%s\n' 'capture-format-webp = WebP (arquivo menor)' >> lact-gui/i18n/pt-BR/lact_gui.ftl
