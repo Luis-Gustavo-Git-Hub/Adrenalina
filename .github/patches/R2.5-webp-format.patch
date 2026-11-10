@@ -1,12 +1,12 @@
 diff --git a/lact-gui/src/config.rs b/lact-gui/src/config.rs
 --- a/lact-gui/src/config.rs
 +++ b/lact-gui/src/config.rs
-@@ -265,7 +265,7 @@
+@@ -265,3 +265,3 @@
  capture_option!(CaptureArea { Region = 0 => "region" => "region", Screen = 1 => "screen" => "screen", Window = 2 => "window" => "window" });
 -capture_option!(CaptureImageFormat { Png = 0 => "png" => "png", Jpeg = 1 => "jpeg" => "jpeg" });
 +capture_option!(CaptureImageFormat { Png = 0 => "png" => "png", Jpeg = 1 => "jpeg" => "jpeg", Webp = 2 => "webp" => "webp" });
  capture_option!(CaptureResolution { Original = 0 => "0x0" => "original", P720 = 1 => "1280x720" => "p720", P1080 = 2 => "1920x1080" => "p1080", P1440 = 3 => "2560x1440" => "p1440", P2160 = 4 => "3840x2160" => "p2160" });
-@@ -276,6 +276,7 @@
+@@ -276,5 +276,6 @@
  impl Default for CaptureImageFormat {
      fn default() -> Self {
          Self::Png
@@ -16,7 +16,7 @@ diff --git a/lact-gui/src/config.rs b/lact-gui/src/config.rs
 diff --git a/lact-gui/src/app/capture/process.rs b/lact-gui/src/app/capture/process.rs
 --- a/lact-gui/src/app/capture/process.rs
 +++ b/lact-gui/src/app/capture/process.rs
-@@ -197,7 +197,11 @@
+@@ -197,3 +197,7 @@
          } => "jpg",
 -        Mode::Photo { .. } => "png",
 +        Mode::Photo {
@@ -25,13 +25,13 @@ diff --git a/lact-gui/src/app/capture/process.rs b/lact-gui/src/app/capture/proc
 +        } => "webp",
 +        Mode::Photo { .. } => "png",
      };
-@@ -205,7 +209,7 @@
+@@ -205,4 +209,4 @@
 -    } else if crop {
 +    } else if crop || matches!(mode, Mode::Photo { format: CaptureImageFormat::Webp, .. }) {
          cache.join(format!("{id}.png"))
      } else {
          destination.clone()
-@@ -270,6 +274,27 @@
+@@ -270,6 +274,26 @@
          let status = child_success(&child);
          let has_output = fs::metadata(&path).is_ok_and(|metadata| metadata.len() > 0);
          if status && has_output {
@@ -61,7 +61,7 @@ diff --git a/lact-gui/src/app/capture/process.rs b/lact-gui/src/app/capture/proc
 diff --git a/lact-gui/src/app/capture/region.rs b/lact-gui/src/app/capture/region.rs
 --- a/lact-gui/src/app/capture/region.rs
 +++ b/lact-gui/src/app/capture/region.rs
-@@ -462,7 +462,10 @@
+@@ -462,5 +462,7 @@
                  if capture.destination.extension().and_then(|ext| ext.to_str()) == Some("jpg") {
                      region.savev(&capture.destination, "jpeg", &[("quality", "95")])?;
 +                } else if capture.destination.extension().and_then(|ext| ext.to_str()) == Some("webp") {
@@ -72,13 +72,13 @@ diff --git a/lact-gui/src/app/capture/region.rs b/lact-gui/src/app/capture/regio
 diff --git a/lact-gui/src/app/capture/settings.rs b/lact-gui/src/app/capture/settings.rs
 --- a/lact-gui/src/app/capture/settings.rs
 +++ b/lact-gui/src/app/capture/settings.rs
-@@ -119,7 +119,8 @@
+@@ -119,4 +119,5 @@
      let image_format_labels = [
          fl!(I18N, "capture-format-png"),
          fl!(I18N, "capture-format-jpeg"),
 +        fl!(I18N, "capture-format-webp"),
      ];
-@@ -131,10 +132,12 @@
+@@ -131,13 +132,14 @@
      image_format.set_selected(match crate::CONFIG.read().capture_photo_format {
          CaptureImageFormat::Png => 0,
          CaptureImageFormat::Jpeg => 1,
