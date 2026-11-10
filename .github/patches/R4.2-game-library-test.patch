@@ -1,7 +1,7 @@
 diff --git a/lact-gui/src/app/game_library.rs b/lact-gui/src/app/game_library.rs
 --- a/lact-gui/src/app/game_library.rs
 +++ b/lact-gui/src/app/game_library.rs
-@@ -2448,5 +2448,5 @@
+@@ -2450,5 +2450,5 @@
          assert!(
              games
                  .iter()
