@@ -44,6 +44,11 @@ jobs:
         run: |
           grep -n -A90 -E 'fn steam_installations|fn steam_library_paths' lact-gui/src/app/mangohud_setup.rs
           find tests/fixtures/steam_install -maxdepth 8 -type f -print | sort
+          grep -n -A80 -E 'fn library_manifests|fn parse_steam_manifest' lact-gui/src/app/game_library.rs
+          for fixture in tests/fixtures/steam_install/.local/share/Steam/steamapps/appmanifest_*.acf; do
+            printf '\\n--- %s ---\\n' "$fixture"
+            cat "$fixture"
+          done
 
       - name: Apply source overlays
         if: ${{ !contains(github.event.head_commit.message, 'inspect') }}
