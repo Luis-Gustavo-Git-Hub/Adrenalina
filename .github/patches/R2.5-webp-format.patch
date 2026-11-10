@@ -6,13 +6,6 @@ diff --git a/lact-gui/src/config.rs b/lact-gui/src/config.rs
 -capture_option!(CaptureImageFormat { Png = 0 => "png" => "png", Jpeg = 1 => "jpeg" => "jpeg" });
 +capture_option!(CaptureImageFormat { Png = 0 => "png" => "png", Jpeg = 1 => "jpeg" => "jpeg", Webp = 2 => "webp" => "webp" });
  capture_option!(CaptureResolution { Original = 0 => "0x0" => "original", P720 = 1 => "1280x720" => "p720", P1080 = 2 => "1920x1080" => "p1080", P1440 = 3 => "2560x1440" => "p1440", P2160 = 4 => "3840x2160" => "p2160" });
-@@ -276,5 +276,6 @@
- impl Default for CaptureImageFormat {
-     fn default() -> Self {
-         Self::Png
-     }
- }
-+
 diff --git a/lact-gui/src/app/capture/process.rs b/lact-gui/src/app/capture/process.rs
 --- a/lact-gui/src/app/capture/process.rs
 +++ b/lact-gui/src/app/capture/process.rs
@@ -31,10 +24,7 @@ diff --git a/lact-gui/src/app/capture/process.rs b/lact-gui/src/app/capture/proc
          cache.join(format!("{id}.png"))
      } else {
          destination.clone()
-@@ -270,6 +274,26 @@
-         let status = child_success(&child);
-         let has_output = fs::metadata(&path).is_ok_and(|metadata| metadata.len() > 0);
-         if status && has_output {
+@@ -300,1 +300,20 @@
 +            if !crop && matches!(mode, Mode::Photo { format: CaptureImageFormat::Webp, .. }) {
 +                let source = path.clone();
 +                let output = destination.clone();
@@ -56,8 +46,6 @@ diff --git a/lact-gui/src/app/capture/process.rs b/lact-gui/src/app/capture/proc
 +                }));
 +            }
              let preview = if crop {
-                 Some(texture_from_file(path.clone()).await?)
-             } else {
 diff --git a/lact-gui/src/app/capture/region.rs b/lact-gui/src/app/capture/region.rs
 --- a/lact-gui/src/app/capture/region.rs
 +++ b/lact-gui/src/app/capture/region.rs
@@ -109,16 +97,12 @@ diff --git a/lact-gui/i18n/en/lact_gui.ftl b/lact-gui/i18n/en/lact_gui.ftl
 diff --git a/lact-gui/i18n/es/lact_gui.ftl b/lact-gui/i18n/es/lact_gui.ftl
 --- a/lact-gui/i18n/es/lact_gui.ftl
 +++ b/lact-gui/i18n/es/lact_gui.ftl
-@@ -534,3 +534,4 @@
- capture-recent-title = Capturas recientes
- capture-recent-help = Selecciona un archivo para abrirlo, mostrar su carpeta o eliminarlo.
- capture-microphone = Grabar el micrófono
+@@ -537,1 +537,2 @@
+ capture-format-jpeg = JPEG (archivo más pequeño)
 +capture-format-webp = WebP (archivo más pequeño)
 diff --git a/lact-gui/i18n/pt-BR/lact_gui.ftl b/lact-gui/i18n/pt-BR/lact_gui.ftl
 --- a/lact-gui/i18n/pt-BR/lact_gui.ftl
 +++ b/lact-gui/i18n/pt-BR/lact_gui.ftl
-@@ -500,3 +500,4 @@
- capture-recent-title = Capturas recentes
- capture-recent-help = Selecione um arquivo para abrir, mostrar a pasta ou excluir.
- capture-microphone = Gravar microfone
+@@ -503,1 +503,2 @@
+ capture-format-jpeg = JPEG (arquivo menor)
 +capture-format-webp = WebP (arquivo menor)
