@@ -89,20 +89,15 @@ diff --git a/lact-gui/src/app/capture/settings.rs b/lact-gui/src/app/capture/set
 diff --git a/lact-gui/i18n/en/lact_gui.ftl b/lact-gui/i18n/en/lact_gui.ftl
 --- a/lact-gui/i18n/en/lact_gui.ftl
 +++ b/lact-gui/i18n/en/lact_gui.ftl
-@@ -609,3 +609,4 @@
- capture-recent-title = Recent captures
- capture-recent-help = Select a file to open, show its folder, or delete it.
- capture-microphone = Record microphone
+@@ -0,0 +1,1 @@
 +capture-format-webp = WebP (smaller file)
 diff --git a/lact-gui/i18n/es/lact_gui.ftl b/lact-gui/i18n/es/lact_gui.ftl
 --- a/lact-gui/i18n/es/lact_gui.ftl
 +++ b/lact-gui/i18n/es/lact_gui.ftl
-@@ -536,1 +536,2 @@
- capture-format-jpeg = JPEG (archivo más pequeño)
+@@ -0,0 +1,1 @@
 +capture-format-webp = WebP (archivo más pequeño)
 diff --git a/lact-gui/i18n/pt-BR/lact_gui.ftl b/lact-gui/i18n/pt-BR/lact_gui.ftl
 --- a/lact-gui/i18n/pt-BR/lact_gui.ftl
 +++ b/lact-gui/i18n/pt-BR/lact_gui.ftl
-@@ -502,1 +502,2 @@
- capture-format-jpeg = JPEG (arquivo menor)
+@@ -0,0 +1,1 @@
 +capture-format-webp = WebP (arquivo menor)
