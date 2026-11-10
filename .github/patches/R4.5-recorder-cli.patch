@@ -90,7 +90,7 @@ diff --git a/lact-gui/src/app/capture/process.rs b/lact-gui/src/app/capture/proc
 index 0000000..1111111 100644
 --- a/lact-gui/src/app/capture/process.rs
 +++ b/lact-gui/src/app/capture/process.rs
-@@ -225,1 +225,25 @@
+@@ -225,2 +225,27 @@
 -        let args = recorder_args(mode, cursor, token_path, token_path.is_some(), &path);
 +        let mut args = recorder_args(mode, cursor, token_path, token_path.is_some(), &path);
 +        args.extend(["-adrenalina-stop-on-source-loss", "yes"].map(OsString::from));
@@ -118,7 +118,7 @@ index 0000000..1111111 100644
 +            ]);
 +        }
          let mut argv = Vec::with_capacity(args.len() + 1);
-@@ -242,18 +266,0 @@
+@@ -213,19 +237,1 @@
 -        launcher.unsetenv("ADRENALINA_PORTAL_CROP");
 -        launcher.setenv("ADRENALINA_STOP_ON_SOURCE_LOSS", "1", true);
 -        if video {
@@ -137,3 +137,4 @@ index 0000000..1111111 100644
 -                launcher.setenv("ADRENALINA_CAPTURE_SOURCE", source, true);
 -            }
 -        }
+         let child = launcher.spawn(&argv.iter().map(OsString::as_os_str).collect::<Vec<_>>())?;
