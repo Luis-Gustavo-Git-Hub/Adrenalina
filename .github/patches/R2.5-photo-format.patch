@@ -1,0 +1,210 @@
+diff --git a/lact-gui/src/config.rs b/lact-gui/src/config.rs
+--- a/lact-gui/src/config.rs
++++ b/lact-gui/src/config.rs
+@@ -51,6 +51,8 @@
+     #[serde(default)]
+     pub capture_photo_delay: u32,
+     #[serde(default)]
++    pub capture_photo_format: CaptureImageFormat,
++    #[serde(default)]
+     pub capture_video: CaptureVideoConfig,
+     #[serde(default)]
+     pub capture_remember_source: bool,
+@@ -94,6 +96,7 @@
+             capture_shortcut_enabled: false,
+             capture_photo_area: CaptureArea::Screen,
+             capture_photo_delay: 0,
++            capture_photo_format: CaptureImageFormat::Png,
+             capture_video: CaptureVideoConfig::default(),
+             capture_remember_source: false,
+             capture_cursor: default_capture_cursor(),
+@@ -262,6 +265,7 @@
+ }
+ 
+ capture_option!(CaptureArea { Region = 0 => "region" => "region", Screen = 1 => "screen" => "screen", Window = 2 => "window" => "window" });
++capture_option!(CaptureImageFormat { Png = 0 => "png" => "png", Jpeg = 1 => "jpeg" => "jpeg" });
+ capture_option!(CaptureResolution { Original = 0 => "0x0" => "original", P720 = 1 => "1280x720" => "p720", P1080 = 2 => "1920x1080" => "p1080", P1440 = 3 => "2560x1440" => "p1440", P2160 = 4 => "3840x2160" => "p2160" });
+ capture_option!(CaptureCodec { H264 = 0 => "h264" => "h264", Hevc = 1 => "hevc" => "hevc", Av1 = 2 => "av1" => "av1" });
+ capture_option!(CaptureFps { Fps30 = 0 => "30" => "fps30", Fps60 = 1 => "60" => "fps60" });
+@@ -272,6 +276,11 @@
+         Self::Screen
+     }
+ }
++impl Default for CaptureImageFormat {
++    fn default() -> Self {
++        Self::Png
++    }
++}
+ impl Default for CaptureResolution {
+     fn default() -> Self {
+         Self::Original
+@@ -338,6 +347,14 @@
+     }
+ 
+     #[test]
++    fn photo_format_accepts_legacy_index_and_named_value() {
++        let legacy: CaptureImageFormat = serde_json::from_str("1").unwrap();
++        let named: CaptureImageFormat = serde_json::from_str("\"jpeg\"").unwrap();
++        assert_eq!(legacy, CaptureImageFormat::Jpeg);
++        assert_eq!(named, CaptureImageFormat::Jpeg);
++    }
++
++    #[test]
+     fn capture_settings_round_trip_as_named_options() {
+         let settings: CaptureVideoConfig = serde_json::from_str(
+             r#"{"area":"window","resolution":"p1440","codec":"av1","fps":"fps60","quality":"high","sound":true}"#,
+diff --git a/lact-gui/src/app/capture/process.rs b/lact-gui/src/app/capture/process.rs
+--- a/lact-gui/src/app/capture/process.rs
++++ b/lact-gui/src/app/capture/process.rs
+@@ -1,6 +1,6 @@
+ use super::region::VideoCrop;
+ use crate::I18N;
+-use crate::config::CaptureVideoConfig;
++use crate::config::{CaptureImageFormat, CaptureVideoConfig};
+ use gtk::{gdk, gio, glib, prelude::*};
+ use i18n_embed_fl::fl;
+ use std::{
+@@ -19,6 +19,7 @@
+         source: &'static str,
+         delay: u32,
+         crop: bool,
++        format: CaptureImageFormat,
+     },
+     Video {
+         source: &'static str,
+@@ -184,7 +185,14 @@
+     .map_err(|_| anyhow::anyhow!("capture directory worker failed"))??;
+     let id = glib::uuid_string_random();
+     let timestamp = glib::DateTime::now_local()?.format("%Y-%m-%d_%H-%M-%S")?;
+-    let destination_extension = if video { "mp4" } else { "png" };
++    let destination_extension = match mode {
++        Mode::Video { .. } => "mp4",
++        Mode::Photo {
++            format: CaptureImageFormat::Jpeg,
++            ..
++        } => "jpg",
++        Mode::Photo { .. } => "png",
++    };
+     let destination = folder.join(format!(
+         "Adrenalina-{timestamp}-{}.{destination_extension}",
+         &id[..8]
+@@ -434,6 +442,7 @@
+                 source: "monitor",
+                 delay: 3,
+                 crop: false,
++                format: CaptureImageFormat::Png,
+             },
+             false,
+             Some(Path::new("/tmp/a token")),
+diff --git a/lact-gui/src/app/capture/region.rs b/lact-gui/src/app/capture/region.rs
+--- a/lact-gui/src/app/capture/region.rs
++++ b/lact-gui/src/app/capture/region.rs
+@@ -1,4 +1,5 @@
+ use super::process::{Capture, CaptureControl, Mode, capture_file, remembered_token_path};
++use crate::config::CaptureImageFormat;
+ use crate::I18N;
+ use adw::prelude::*;
+ use gtk::{gdk, gio, glib};
+@@ -461,7 +462,11 @@
+             if let Some(area) = bounds {
+                 let image = gdk_pixbuf::Pixbuf::from_file(&capture.path)?;
+                 let region = image.new_subpixbuf(area.x, area.y, area.width, area.height);
+-                region.savev(&capture.destination, "png", &[])?;
++                if capture.destination.extension().and_then(|ext| ext.to_str()) == Some("jpg") {
++                    region.savev(&capture.destination, "jpeg", &[("quality", "95")])?;
++                } else {
++                    region.savev(&capture.destination, "png", &[])?;
++                }
+                 return Ok(Some(capture.destination));
+             }
+             Ok(None)
+@@ -494,6 +499,7 @@
+                 source: "monitor",
+                 delay: 0,
+                 crop: true,
++                format: CaptureImageFormat::Png,
+             },
+             cursor,
+             flag.clone(),
+diff --git a/lact-gui/src/app/capture/settings.rs b/lact-gui/src/app/capture/settings.rs
+--- a/lact-gui/src/app/capture/settings.rs
++++ b/lact-gui/src/app/capture/settings.rs
+@@ -1,7 +1,8 @@
+ use super::process::Mode;
+ use crate::I18N;
+ use crate::config::{
+-    CaptureArea, CaptureCodec, CaptureFps, CaptureQuality, CaptureResolution, CaptureVideoConfig,
++    CaptureArea, CaptureCodec, CaptureFps, CaptureImageFormat, CaptureQuality, CaptureResolution,
++    CaptureVideoConfig,
+ };
+ use adw::prelude::*;
+ use i18n_embed_fl::fl;
+@@ -117,6 +118,30 @@
+         videos.append(&row);
+         quick.append(&quick_row);
+     }
++    let image_format_labels = [
++        fl!(I18N, "capture-format-png"),
++        fl!(I18N, "capture-format-jpeg"),
++    ];
++    let image_format_items = image_format_labels
++        .iter()
++        .map(String::as_str)
++        .collect::<Vec<_>>();
++    let (image_format_row, image_format) =
++        selector(&fl!(I18N, "capture-photo-format"), &image_format_items);
++    image_format.set_selected(match crate::CONFIG.read().capture_photo_format {
++        CaptureImageFormat::Png => 0,
++        CaptureImageFormat::Jpeg => 1,
++    });
++    image_format.connect_selected_notify(|dropdown| {
++        crate::CONFIG.write().edit(|config| {
++            config.capture_photo_format = if dropdown.selected() == 1 {
++                CaptureImageFormat::Jpeg
++            } else {
++                CaptureImageFormat::Png
++            };
++        });
++    });
++    photos.append(&image_format_row);
+     for (title, value, section, update) in [
+         (
+             fl!(I18N, "capture-system-audio"),
+@@ -194,6 +219,7 @@
+             .copied()
+             .unwrap_or(0),
+         crop: config.capture_photo_area == CaptureArea::Region,
++        format: config.capture_photo_format,
+     }
+ }
+ 
+diff --git a/lact-gui/i18n/en/lact_gui.ftl b/lact-gui/i18n/en/lact_gui.ftl
+--- a/lact-gui/i18n/en/lact_gui.ftl
++++ b/lact-gui/i18n/en/lact_gui.ftl
+@@ -606,3 +606,6 @@
+ capture-recent-title = Recent captures
+ capture-recent-help = Select a file to open, show its folder, or delete it.
+ capture-microphone = Record microphone
++capture-photo-format = Photo format
++capture-format-png = PNG (lossless)
++capture-format-jpeg = JPEG (smaller file)
+diff --git a/lact-gui/i18n/es/lact_gui.ftl b/lact-gui/i18n/es/lact_gui.ftl
+--- a/lact-gui/i18n/es/lact_gui.ftl
++++ b/lact-gui/i18n/es/lact_gui.ftl
+@@ -531,3 +531,6 @@
+ capture-recent-title = Capturas recientes
+ capture-recent-help = Selecciona un archivo para abrirlo, mostrar su carpeta o eliminarlo.
+ capture-microphone = Grabar el micrófono
++capture-photo-format = Formato de foto
++capture-format-png = PNG (sin pérdida)
++capture-format-jpeg = JPEG (archivo más pequeño)
+diff --git a/lact-gui/i18n/pt-BR/lact_gui.ftl b/lact-gui/i18n/pt-BR/lact_gui.ftl
+--- a/lact-gui/i18n/pt-BR/lact_gui.ftl
++++ b/lact-gui/i18n/pt-BR/lact_gui.ftl
+@@ -497,3 +497,6 @@
+ capture-recent-title = Capturas recentes
+ capture-recent-help = Selecione um arquivo para abrir, mostrar a pasta ou excluir.
+ capture-microphone = Gravar microfone
++capture-photo-format = Formato da foto
++capture-format-png = PNG (sem perdas)
++capture-format-jpeg = JPEG (arquivo menor)
