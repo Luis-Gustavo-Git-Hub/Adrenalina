@@ -39,7 +39,8 @@ jobs:
         run: tar -xzf adrenalina-source.tar.gz -C "$GITHUB_WORKSPACE"
 
       - name: Apply source overlays
-        run: git apply .github/patches/R2.5-photo-format.patch
+        run: |
+          git apply .github/patches/R2.5-photo-format.patch
           git apply .github/patches/R2.5-webp-format.patch
 
       - name: Package complete source and build overlays
