@@ -35,12 +35,16 @@ diff --git a/lact-gui/src/app/capture/process.rs b/lact-gui/src/app/capture/proc
          let status = child_success(&child);
          let has_output = fs::metadata(&path).is_ok_and(|metadata| metadata.len() > 0);
          if status && has_output {
-+            if matches!(mode, Mode::Photo { format: CaptureImageFormat::Webp, .. }) {
++            if !crop && matches!(mode, Mode::Photo { format: CaptureImageFormat::Webp, .. }) {
 +                let source = path.clone();
 +                let output = destination.clone();
 +                gio::spawn_blocking(move || {
 +                    let pixbuf = gdk_pixbuf::Pixbuf::from_file(source)?;
-+                    pixbuf.savev(&output, "webp", &[("quality", "90")])
++                    let result = pixbuf.savev(&output, "webp", &[("quality", "90")]);
++                    if result.is_err() {
++                        let _ = fs::remove_file(output);
++                    }
++                    result
 +                })
 +                .await
 +                .map_err(|_| anyhow::anyhow!("image conversion worker failed"))??;
