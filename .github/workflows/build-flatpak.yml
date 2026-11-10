@@ -43,8 +43,9 @@ jobs:
         if: contains(github.event.head_commit.message, 'inspect')
         run: |
           find third-party -maxdepth 4 -type f -print | sort | head -200
-          rg -n --hidden -g '!target/**' 'ADRENALINA_[A-Z0-9_]+' lact-gui/src third-party || true
-          rg -n --hidden -g '!target/**' 'gtk-application|g_application_run|GOption|add_option|--output|keybind|screenshot' third-party/gpu-screen-recorder* | head -240 || true
+          grep -RInE 'ADRENALINA_[A-Z0-9_]+' lact-gui/src third-party/gpu-screen-recorder || true
+          cat third-party/gpu-screen-recorder/ADRENALINA.md
+          grep -RInE 'getenv|ADRENALINA_|argparse|args_parser|--output|--key|--screenshot' third-party/gpu-screen-recorder/src third-party/gpu-screen-recorder/include | head -300 || true
 
       - name: Apply source overlays
         if: ${{ !contains(github.event.head_commit.message, 'inspect') }}
