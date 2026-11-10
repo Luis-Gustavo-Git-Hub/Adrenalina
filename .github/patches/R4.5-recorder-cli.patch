@@ -73,7 +73,7 @@ diff --git a/third-party/gpu-screen-recorder/src/recorder/screenshot.c b/third-p
 index 0000000..1111111 100644
 --- a/third-party/gpu-screen-recorder/src/recorder/screenshot.c
 +++ b/third-party/gpu-screen-recorder/src/recorder/screenshot.c
-@@ -124,3 +124,2 @@
+@@ -124,4 +124,2 @@
 -    const char *delay_value = getenv("ADRENALINA_SCREENSHOT_DELAY");
 -    const long delay_seconds = delay_value ? strtol(delay_value, NULL, 10) : 0;
      const double deadline = clock_get_monotonic_seconds() +
@@ -90,7 +90,7 @@ diff --git a/lact-gui/src/app/capture/process.rs b/lact-gui/src/app/capture/proc
 index 0000000..1111111 100644
 --- a/lact-gui/src/app/capture/process.rs
 +++ b/lact-gui/src/app/capture/process.rs
-@@ -225,1 +225,27 @@
+@@ -225,1 +225,25 @@
 -        let args = recorder_args(mode, cursor, token_path, token_path.is_some(), &path);
 +        let mut args = recorder_args(mode, cursor, token_path, token_path.is_some(), &path);
 +        args.extend(["-adrenalina-stop-on-source-loss", "yes"].map(OsString::from));
@@ -118,7 +118,7 @@ index 0000000..1111111 100644
 +            ]);
 +        }
          let mut argv = Vec::with_capacity(args.len() + 1);
-@@ -242,17 +268,0 @@
+@@ -242,18 +266,0 @@
 -        launcher.unsetenv("ADRENALINA_PORTAL_CROP");
 -        launcher.setenv("ADRENALINA_STOP_ON_SOURCE_LOSS", "1", true);
 -        if video {
