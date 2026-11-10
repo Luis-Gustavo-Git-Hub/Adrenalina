@@ -41,7 +41,10 @@ jobs:
       - name: Apply source overlays
         run: |
           git apply .github/patches/R2.5-photo-format.patch
-          git apply .github/patches/R2.5-webp-format.patch
+          git apply --exclude='lact-gui/i18n/*' .github/patches/R2.5-webp-format.patch
+          printf '\\ncapture-format-webp = WebP (smaller file)\\n' >> lact-gui/i18n/en/lact_gui.ftl
+          printf '\\ncapture-format-webp = WebP (archivo más pequeño)\\n' >> lact-gui/i18n/es/lact_gui.ftl
+          printf '\\ncapture-format-webp = WebP (arquivo menor)\\n' >> lact-gui/i18n/pt-BR/lact_gui.ftl
 
       - name: Package complete source and build overlays
         run: zip -qr Adrenalina-source.zip . -x './.git/*' './target/*' './.flatpak-builder/*' './Adrenalina-source.zip'
