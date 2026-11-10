@@ -59,6 +59,12 @@ jobs:
           sed -n '200,320p' third-party/gpu-screen-recorder/src/capture/portal.c
           sed -n '560,600p' third-party/gpu-screen-recorder/src/capture/portal.c
           sed -n '1,270p' lact-gui/src/app/capture/process.rs
+          sed -n '513,760p' third-party/gpu-screen-recorder/src/args_parser.c
+          sed -n '200,310p' third-party/gpu-screen-recorder/src/capture/portal.c
+          sed -n '570,590p' third-party/gpu-screen-recorder/src/capture/portal.c
+          sed -n '110,145p' third-party/gpu-screen-recorder/src/recorder/screenshot.c
+          sed -n '925,945p' third-party/gpu-screen-recorder/src/recorder/recorder.c
+          grep -RIn 'gsr_capture_portal_init\|gsr_capture_portal_params\|gsr_screenshot_take\|gsr_screenshot_params' third-party/gpu-screen-recorder/include third-party/gpu-screen-recorder/src
 
       - name: Apply source overlays
         if: ${{ !contains(github.event.head_commit.message, 'inspect') }}
