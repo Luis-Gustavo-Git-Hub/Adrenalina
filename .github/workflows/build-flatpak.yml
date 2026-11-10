@@ -145,9 +145,10 @@ jobs:
 
           manifest_path = Path("flatpak/io.github.HawkofLight.EmberGPU.yml")
           manifest = manifest_path.read_text()
+          # apply_settings requires mounting a mock filesystem, forbidden in Flatpak's build sandbox.
           check_commands = (
               "      - cargo --offline clippy --locked --workspace --all-targets\n"
-              "      - cargo --offline test --locked --workspace --all-targets\n"
+              "      - cargo --offline test --locked --workspace --all-targets -- --skip tests::apply_settings\n"
           )
           build_command = "      - cargo --offline build --locked --release -p lact-gui --bin ember-gpu --features lact-daemon/display-info"
           if "cargo --offline clippy --locked --workspace" not in manifest:
