@@ -51,6 +51,14 @@ jobs:
           sed -n '1,180p' third-party/gpu-screen-recorder/src/args_parser.c
           grep -n -B15 -A30 -E 'args_parser_create|args_parser_add|args_parser_parse|parse_args' third-party/gpu-screen-recorder/src/cli/main.c
           grep -n -B12 -A22 'ADRENALINA_' third-party/gpu-screen-recorder/src/recorder/recorder.c third-party/gpu-screen-recorder/src/recorder/screenshot.c third-party/gpu-screen-recorder/src/capture/portal.c
+          sed -n '1,180p' third-party/gpu-screen-recorder/include/recorder/settings.h
+          sed -n '1,150p' third-party/gpu-screen-recorder/src/args_parser.c
+          sed -n '270,390p' third-party/gpu-screen-recorder/src/args_parser.c
+          sed -n '480,540p' third-party/gpu-screen-recorder/src/args_parser.c
+          sed -n '1,180p' third-party/gpu-screen-recorder/src/recorder/screenshot.c
+          sed -n '200,320p' third-party/gpu-screen-recorder/src/capture/portal.c
+          sed -n '560,600p' third-party/gpu-screen-recorder/src/capture/portal.c
+          sed -n '1,270p' lact-gui/src/app/capture/process.rs
 
       - name: Apply source overlays
         if: ${{ !contains(github.event.head_commit.message, 'inspect') }}
