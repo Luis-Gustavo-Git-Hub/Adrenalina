@@ -46,6 +46,11 @@ jobs:
           grep -RInE 'ADRENALINA_[A-Z0-9_]+' lact-gui/src third-party/gpu-screen-recorder || true
           cat third-party/gpu-screen-recorder/ADRENALINA.md
           grep -RInE 'getenv|ADRENALINA_|argparse|args_parser|--output|--key|--screenshot' third-party/gpu-screen-recorder/src third-party/gpu-screen-recorder/include | head -300 || true
+          sed -n '160,250p' lact-gui/src/app/capture/process.rs
+          sed -n '1,220p' third-party/gpu-screen-recorder/include/args_parser.h
+          sed -n '1,180p' third-party/gpu-screen-recorder/src/args_parser.c
+          grep -n -B15 -A30 -E 'args_parser_create|args_parser_add|args_parser_parse|parse_args' third-party/gpu-screen-recorder/src/cli/main.c
+          grep -n -B12 -A22 'ADRENALINA_' third-party/gpu-screen-recorder/src/recorder/recorder.c third-party/gpu-screen-recorder/src/recorder/screenshot.c third-party/gpu-screen-recorder/src/capture/portal.c
 
       - name: Apply source overlays
         if: ${{ !contains(github.event.head_commit.message, 'inspect') }}
