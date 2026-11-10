@@ -166,6 +166,10 @@ jobs:
         run: |
           sed -n '2400,2470p' lact-gui/src/app/game_library.rs
           find tests/fixtures/steam_install -maxdepth 6 -type f -print | sort
+          for fixture in tests/fixtures/steam_install/.local/share/Steam/steamapps/appmanifest_*.acf; do
+            printf '\\n--- %s ---\\n' "$fixture"
+            cat "$fixture"
+          done
 
       - name: Package complete source and build overlays
         run: zip -qr Adrenalina-source.zip . -x './.git/*' './target/*' './.flatpak-builder/*' './Adrenalina-source.zip'
