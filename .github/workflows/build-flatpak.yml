@@ -64,6 +64,82 @@ jobs:
           """
           css_path.write_text(css)
           PY
+          python3 - <<'PY'
+          from pathlib import Path
+
+          marker = "## Permissões do Flatpak"
+          readme_path = Path("flatpak/EMBER-README.md")
+          readme = readme_path.read_text() if readme_path.exists() else "# Adrenalina\n"
+          if marker not in readme:
+              manifest = Path("flatpak/io.github.HawkofLight.EmberGPU.yml").read_text()
+              lines = manifest.splitlines()
+              in_permissions = False
+              permissions = []
+              for line in lines:
+                  if line == "finish-args:":
+                      in_permissions = True
+                      continue
+                  if in_permissions and line == "modules:":
+                      break
+                  if in_permissions and line.startswith("  - "):
+                      permission = line[4:].split(" #", 1)[0].strip()
+                      if permission.startswith("--"):
+                          permissions.append(permission)
+
+              def reason(permission):
+                  if permission == "--share=ipc":
+                      return "Compartilhamento de memória necessário para integração gráfica e comunicação entre processos locais."
+                  if permission == "--socket=pulseaudio":
+                      return "Acesso opcional à saída de áudio e ao microfone para gravações."
+                  if permission.startswith("--filesystem=xdg-pictures/") or permission.startswith("--filesystem=xdg-videos/"):
+                      return "Cria e grava capturas na pasta Adrenalina correspondente."
+                  if permission in ("--socket=wayland", "--socket=fallback-x11"):
+                      return "Exibe a interface e integra a captura à sessão gráfica."
+                  if permission == "--device=dri":
+                      return "Acesso à GPU para renderização e codificação de vídeo."
+                  if permission == "--share=network":
+                      return "Downloads iniciados pela pessoa, como capas e ferramentas Proton. A permissão de rede vale para o app inteiro enquanto instalada, mesmo quando esses recursos não são usados."
+                  if permission == "--talk-name=org.freedesktop.Flatpak":
+                      return "Permite usar flatpak-spawn para integração com Steam e o host, inclusive instalar o daemon após confirmação explícita do Polkit. É acesso amplo ao host e exige confiança no aplicativo."
+                  if permission == "--talk-name=org.gnome.Mutter.DisplayConfig":
+                      return "Lê e altera configurações de cor por monitor no GNOME quando suportadas."
+                  if permission == "--system-talk-name=org.freedesktop.login1":
+                      return "Recebe o sinal de suspensão do sistema para restaurar ajustes de monitor ao retornar."
+                  if permission == "--filesystem=/run/lactd.sock":
+                      return "Socket do daemon LACT/Adrenalina para operações de GPU autorizadas."
+                  if permission.endswith("xdg-data/applications:ro"):
+                      return "Lê lançadores exportados para detectar integração com Steam e ambientes de jogos."
+                  if "Steam" in permission:
+                      if permission.endswith(":ro"):
+                          return "Lê instalações, bibliotecas, manifests e capas da Steam para exibir jogos."
+                      if permission.endswith("compatibilitytools.d:create"):
+                          return "Cria o diretório de ferramentas de compatibilidade para instalar Proton solicitado pela pessoa."
+                      return "Lê e grava configurações por jogo e dados de usuário Steam."
+                  if "heroic" in permission.lower():
+                      if permission.endswith(":ro"):
+                          return "Lê cache de capas e metadados do Heroic."
+                      return "Lê ou atualiza configurações de jogos do Heroic."
+                  if "MangoHud" in permission:
+                      return "Cria configurações do MangoHud."
+                  if "vkBasalt" in permission:
+                      return "Cria configurações do vkBasalt."
+                  if "mangologs" in permission:
+                      return "Cria logs de desempenho do MangoHud."
+                  return "Permissão específica da integração indicada pelo caminho."
+              table = "\n".join(f"| `{permission}` | {reason(permission)} |" for permission in permissions)
+              section = f"""
+          {marker}
+
+          A tabela abaixo é gerada diretamente de `finish-args` do manifest, para que cada concessão tenha uma justificativa junto à distribuição. Permissões de escrita ficam limitadas às pastas de configuração, dados de jogo e saída de captura listadas; não há acesso amplo a `home`.
+
+          | Permissão | Uso |
+          |---|---|
+          {table}
+
+          `org.freedesktop.Flatpak` permite executar comandos no host por `flatpak-spawn`; a instalação do daemon requer confirmação do Polkit. A permissão de rede é concedida ao app inteiro pelo Flatpak: desligar downloads nas preferências evita as ações correspondentes, mas não revoga a permissão do sandbox. Para uso estritamente offline, compile uma variante sem `--share=network`.
+          """
+              readme_path.write_text(readme.rstrip() + "\n\n" + section)
+          PY
           printf '%s\n' 'capture-format-webp = WebP (smaller file)' >> lact-gui/i18n/en/lact_gui.ftl
           printf '%s\n' 'capture-format-webp = WebP (archivo más pequeño)' >> lact-gui/i18n/es/lact_gui.ftl
           printf '%s\n' 'capture-format-webp = WebP (arquivo menor)' >> lact-gui/i18n/pt-BR/lact_gui.ftl
