@@ -1,0 +1,139 @@
+diff --git a/third-party/gpu-screen-recorder/include/recorder/settings.h b/third-party/gpu-screen-recorder/include/recorder/settings.h
+index 0000000..1111111 100644
+--- a/third-party/gpu-screen-recorder/include/recorder/settings.h
++++ b/third-party/gpu-screen-recorder/include/recorder/settings.h
+@@ -20,1 +20,3 @@
+     const char *capture_source;
++    const char *adrenalina_capture_source;
++    const char *adrenalina_portal_crop;
+@@ -53,1 +55,3 @@
+     bool restore_portal_session;
++    bool adrenalina_report_ready;
++    bool adrenalina_stop_on_source_loss;
+@@ -70,1 +74,2 @@
+     int64_t fps;
++    int64_t adrenalina_screenshot_delay;
+diff --git a/third-party/gpu-screen-recorder/include/args_parser.h b/third-party/gpu-screen-recorder/include/args_parser.h
+index 0000000..1111111 100644
+--- a/third-party/gpu-screen-recorder/include/args_parser.h
++++ b/third-party/gpu-screen-recorder/include/args_parser.h
+@@ -15,1 +15,1 @@
+-#define NUM_ARGS 40
++#define NUM_ARGS 45
+diff --git a/third-party/gpu-screen-recorder/include/capture/portal.h b/third-party/gpu-screen-recorder/include/capture/portal.h
+index 0000000..1111111 100644
+--- a/third-party/gpu-screen-recorder/include/capture/portal.h
++++ b/third-party/gpu-screen-recorder/include/capture/portal.h
+@@ -10,1 +10,4 @@
+     bool restore_portal_session;
++    const char *adrenalina_capture_source;
++    const char *adrenalina_portal_crop;
++    bool adrenalina_stop_on_source_loss;
+diff --git a/third-party/gpu-screen-recorder/src/args_parser.c b/third-party/gpu-screen-recorder/src/args_parser.c
+index 0000000..1111111 100644
+--- a/third-party/gpu-screen-recorder/src/args_parser.c
++++ b/third-party/gpu-screen-recorder/src/args_parser.c
+@@ -293,1 +293,6 @@
+     self->settings.capture_source = args_get_value_by_key(self->args, NUM_ARGS, "-w");
++    self->settings.adrenalina_capture_source = args_get_value_by_key(self->args, NUM_ARGS, "-adrenalina-capture-source");
++    self->settings.adrenalina_portal_crop = args_get_value_by_key(self->args, NUM_ARGS, "-adrenalina-portal-crop");
++    self->settings.adrenalina_report_ready = args_get_boolean_by_key(self->args, NUM_ARGS, "-adrenalina-report-ready", false);
++    self->settings.adrenalina_stop_on_source_loss = args_get_boolean_by_key(self->args, NUM_ARGS, "-adrenalina-stop-on-source-loss", false);
++    self->settings.adrenalina_screenshot_delay = args_get_i64_by_key(self->args, NUM_ARGS, "-adrenalina-screenshot-delay", 0);
+@@ -743,1 +748,6 @@
+     self->args[arg_index++] = (Arg){ .key = "-ipc",                           .optional = true,  .list = false, .type = ARG_TYPE_STRING  };
++    self->args[arg_index++] = (Arg){ .key = "-adrenalina-capture-source",      .optional = true,  .list = false, .type = ARG_TYPE_STRING  };
++    self->args[arg_index++] = (Arg){ .key = "-adrenalina-portal-crop",         .optional = true,  .list = false, .type = ARG_TYPE_STRING  };
++    self->args[arg_index++] = (Arg){ .key = "-adrenalina-report-ready",       .optional = true,  .list = false, .type = ARG_TYPE_BOOLEAN };
++    self->args[arg_index++] = (Arg){ .key = "-adrenalina-stop-on-source-loss",.optional = true,  .list = false, .type = ARG_TYPE_BOOLEAN };
++    self->args[arg_index++] = (Arg){ .key = "-adrenalina-screenshot-delay",   .optional = true,  .list = false, .type = ARG_TYPE_I64, .integer_value_min = 0, .integer_value_max = 10 };
+diff --git a/third-party/gpu-screen-recorder/src/recorder/capture_setup.c b/third-party/gpu-screen-recorder/src/recorder/capture_setup.c
+index 0000000..1111111 100644
+--- a/third-party/gpu-screen-recorder/src/recorder/capture_setup.c
++++ b/third-party/gpu-screen-recorder/src/recorder/capture_setup.c
+@@ -383,1 +383,4 @@
+         portal_params.restore_portal_session = settings->restore_portal_session;
++        portal_params.adrenalina_capture_source = settings->adrenalina_capture_source;
++        portal_params.adrenalina_portal_crop = settings->adrenalina_portal_crop;
++        portal_params.adrenalina_stop_on_source_loss = settings->adrenalina_stop_on_source_loss;
+diff --git a/third-party/gpu-screen-recorder/src/capture/portal.c b/third-party/gpu-screen-recorder/src/capture/portal.c
+index 0000000..1111111 100644
+--- a/third-party/gpu-screen-recorder/src/capture/portal.c
++++ b/third-party/gpu-screen-recorder/src/capture/portal.c
+@@ -223,1 +223,1 @@
+-    const char *source = getenv("ADRENALINA_CAPTURE_SOURCE");
++    const char *source = self->params.adrenalina_capture_source;
+@@ -280,1 +280,1 @@
+-    const char *crop = getenv("ADRENALINA_PORTAL_CROP");
++    const char *crop = self->params.adrenalina_portal_crop;
+@@ -583,1 +583,1 @@
+-    cap_portal->stop_on_source_loss = getenv("ADRENALINA_STOP_ON_SOURCE_LOSS") != NULL;
++    cap_portal->stop_on_source_loss = params->adrenalina_stop_on_source_loss;
+diff --git a/third-party/gpu-screen-recorder/src/recorder/screenshot.c b/third-party/gpu-screen-recorder/src/recorder/screenshot.c
+index 0000000..1111111 100644
+--- a/third-party/gpu-screen-recorder/src/recorder/screenshot.c
++++ b/third-party/gpu-screen-recorder/src/recorder/screenshot.c
+@@ -124,3 +124,2 @@
+-    const char *delay_value = getenv("ADRENALINA_SCREENSHOT_DELAY");
+-    const long delay_seconds = delay_value ? strtol(delay_value, NULL, 10) : 0;
+     const double deadline = clock_get_monotonic_seconds() +
+-        (delay_seconds >= 0 && delay_seconds <= 10 ? delay_seconds : 0);
++        settings->adrenalina_screenshot_delay;
+diff --git a/third-party/gpu-screen-recorder/src/recorder/recorder.c b/third-party/gpu-screen-recorder/src/recorder/recorder.c
+index 0000000..1111111 100644
+--- a/third-party/gpu-screen-recorder/src/recorder/recorder.c
++++ b/third-party/gpu-screen-recorder/src/recorder/recorder.c
+@@ -937,1 +937,1 @@
+-    if(getenv("ADRENALINA_REPORT_READY")) {
++    if(self->settings.adrenalina_report_ready) {
+diff --git a/lact-gui/src/app/capture/process.rs b/lact-gui/src/app/capture/process.rs
+index 0000000..1111111 100644
+--- a/lact-gui/src/app/capture/process.rs
++++ b/lact-gui/src/app/capture/process.rs
+@@ -225,1 +225,27 @@
+-        let args = recorder_args(mode, cursor, token_path, token_path.is_some(), &path);
++        let mut args = recorder_args(mode, cursor, token_path, token_path.is_some(), &path);
++        args.extend(["-adrenalina-stop-on-source-loss", "yes"].map(OsString::from));
++        let (source, screenshot_delay) = match mode {
++            Mode::Photo { source, delay, .. } => (source, Some(delay)),
++            Mode::Video { source, .. } => (source, None),
++        };
++        args.extend([
++            OsString::from("-adrenalina-capture-source"),
++            OsString::from(source),
++        ]);
++        if video {
++            args.extend(["-adrenalina-report-ready", "yes"].map(OsString::from));
++        }
++        if let Some(delay) = screenshot_delay {
++            args.extend([
++                OsString::from("-adrenalina-screenshot-delay"),
++                OsString::from(delay.to_string()),
++            ]);
++        }
++        if let Some(crop) = recording_crop {
++            args.extend([
++                OsString::from("-adrenalina-portal-crop"),
++                OsString::from(crop.argument()),
++            ]);
++        }
+         let mut argv = Vec::with_capacity(args.len() + 1);
+@@ -242,17 +268,0 @@
+-        launcher.unsetenv("ADRENALINA_PORTAL_CROP");
+-        launcher.setenv("ADRENALINA_STOP_ON_SOURCE_LOSS", "1", true);
+-        if video {
+-            launcher.setenv("ADRENALINA_REPORT_READY", "1", true);
+-        }
+-        if let Some(crop) = recording_crop {
+-            launcher.setenv("ADRENALINA_PORTAL_CROP", crop.argument(), true);
+-        }
+-        match mode {
+-            Mode::Photo { source, delay, .. } => {
+-                launcher.setenv("ADRENALINA_CAPTURE_SOURCE", source, true);
+-                launcher.setenv("ADRENALINA_SCREENSHOT_DELAY", delay.to_string(), true);
+-            }
+-            Mode::Video { source, .. } => {
+-                launcher.unsetenv("ADRENALINA_SCREENSHOT_DELAY");
+-                launcher.setenv("ADRENALINA_CAPTURE_SOURCE", source, true);
+-            }
+-        }

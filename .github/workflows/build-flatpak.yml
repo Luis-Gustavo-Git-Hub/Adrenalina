@@ -20,7 +20,6 @@ jobs:
           df -h /
 
       - name: Install Flatpak build tools and SDKs
-        if: ${{ !contains(github.event.head_commit.message, 'inspect') }}
         run: |
           sudo apt-get update
           sudo apt-get install -y flatpak flatpak-builder elfutils xvfb dbus-x11 zip
@@ -39,47 +38,10 @@ jobs:
       - name: Expand project source
         run: tar -xzf adrenalina-source.tar.gz -C "$GITHUB_WORKSPACE"
 
-      - name: Inspect gpu-screen-recorder integration
-        if: contains(github.event.head_commit.message, 'inspect')
-        run: |
-          find third-party -maxdepth 4 -type f -print | sort | head -200
-          grep -RInE 'ADRENALINA_[A-Z0-9_]+' lact-gui/src third-party/gpu-screen-recorder || true
-          cat third-party/gpu-screen-recorder/ADRENALINA.md
-          grep -RInE 'getenv|ADRENALINA_|argparse|args_parser|--output|--key|--screenshot' third-party/gpu-screen-recorder/src third-party/gpu-screen-recorder/include | head -300 || true
-          sed -n '160,250p' lact-gui/src/app/capture/process.rs
-          sed -n '1,220p' third-party/gpu-screen-recorder/include/args_parser.h
-          sed -n '1,180p' third-party/gpu-screen-recorder/src/args_parser.c
-          grep -n -B15 -A30 -E 'args_parser_create|args_parser_add|args_parser_parse|parse_args' third-party/gpu-screen-recorder/src/cli/main.c
-          grep -n -B12 -A22 'ADRENALINA_' third-party/gpu-screen-recorder/src/recorder/recorder.c third-party/gpu-screen-recorder/src/recorder/screenshot.c third-party/gpu-screen-recorder/src/capture/portal.c
-          sed -n '1,180p' third-party/gpu-screen-recorder/include/recorder/settings.h
-          sed -n '1,150p' third-party/gpu-screen-recorder/src/args_parser.c
-          sed -n '270,390p' third-party/gpu-screen-recorder/src/args_parser.c
-          sed -n '480,540p' third-party/gpu-screen-recorder/src/args_parser.c
-          sed -n '1,180p' third-party/gpu-screen-recorder/src/recorder/screenshot.c
-          sed -n '200,320p' third-party/gpu-screen-recorder/src/capture/portal.c
-          sed -n '560,600p' third-party/gpu-screen-recorder/src/capture/portal.c
-          sed -n '1,270p' lact-gui/src/app/capture/process.rs
-          sed -n '513,760p' third-party/gpu-screen-recorder/src/args_parser.c
-          sed -n '200,310p' third-party/gpu-screen-recorder/src/capture/portal.c
-          sed -n '570,590p' third-party/gpu-screen-recorder/src/capture/portal.c
-          sed -n '110,145p' third-party/gpu-screen-recorder/src/recorder/screenshot.c
-          sed -n '925,945p' third-party/gpu-screen-recorder/src/recorder/recorder.c
-          grep -RIn 'gsr_capture_portal_init\|gsr_capture_portal_params\|gsr_screenshot_take\|gsr_screenshot_params' third-party/gpu-screen-recorder/include third-party/gpu-screen-recorder/src
-          sed -n '427,485p' third-party/gpu-screen-recorder/src/cli/main.c
-          sed -n '1,100p' third-party/gpu-screen-recorder/include/capture/portal.h
-          sed -n '1,70p' third-party/gpu-screen-recorder/include/recorder/screenshot.h
-          sed -n '1,110p' third-party/gpu-screen-recorder/src/capture/portal.c
-          sed -n '560,610p' third-party/gpu-screen-recorder/src/capture/portal.c
-          sed -n '513,550p' third-party/gpu-screen-recorder/src/args_parser.c
-          sed -n '650,760p' third-party/gpu-screen-recorder/src/args_parser.c
-          sed -n '340,410p' third-party/gpu-screen-recorder/src/recorder/capture_setup.c
-          sed -n '1,50p' third-party/gpu-screen-recorder/include/capture/portal.h
-          grep -n -B35 -A8 'Let Adrenalina enable pause' third-party/gpu-screen-recorder/src/recorder/recorder.c
-          grep -n -B8 -A10 'typedef struct' third-party/gpu-screen-recorder/src/recorder/recorder.c | head -100
-
       - name: Apply source overlays
-        if: ${{ !contains(github.event.head_commit.message, 'inspect') }}
         run: |
+          git apply --check .github/patches/R4.5-recorder-cli.patch
+          git apply .github/patches/R4.5-recorder-cli.patch
           git apply .github/patches/R2.5-photo-format.patch
           git apply --exclude='lact-gui/i18n/*' .github/patches/R2.5-webp-format.patch
           python3 - <<'PY'
@@ -211,11 +173,9 @@ jobs:
           printf '%s\n' 'capture-format-webp = WebP (arquivo menor)' >> lact-gui/i18n/pt-BR/lact_gui.ftl
 
       - name: Package complete source and build overlays
-        if: ${{ !contains(github.event.head_commit.message, 'inspect') }}
         run: zip -qr Adrenalina-source.zip . -x './.git/*' './target/*' './.flatpak-builder/*' './Adrenalina-source.zip'
 
       - name: Build Flatpak bundle
-        if: ${{ !contains(github.event.head_commit.message, 'inspect') }}
         uses: flatpak/flatpak-github-actions/flatpak-builder@79327416609af08178ad73b352877e51450790b3 # v6
         with:
           bundle: io.github.HawkofLight.EmberGPU.flatpak
@@ -223,7 +183,6 @@ jobs:
           cache-key: flatpak-builder-${{ github.sha }}
 
       - name: Upload source ZIP
-        if: ${{ !contains(github.event.head_commit.message, 'inspect') }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
         with:
           name: Adrenalina-source
@@ -232,7 +191,6 @@ jobs:
           retention-days: 14
 
       - name: Upload installable Flatpak
-        if: ${{ !contains(github.event.head_commit.message, 'inspect') }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
         with:
           name: Adrenalina-Flatpak
