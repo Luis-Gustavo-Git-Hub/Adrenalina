@@ -72,6 +72,8 @@ jobs:
           sed -n '560,610p' third-party/gpu-screen-recorder/src/capture/portal.c
           sed -n '513,550p' third-party/gpu-screen-recorder/src/args_parser.c
           sed -n '650,760p' third-party/gpu-screen-recorder/src/args_parser.c
+          sed -n '340,410p' third-party/gpu-screen-recorder/src/recorder/capture_setup.c
+          sed -n '1,50p' third-party/gpu-screen-recorder/include/capture/portal.h
 
       - name: Apply source overlays
         if: ${{ !contains(github.event.head_commit.message, 'inspect') }}
