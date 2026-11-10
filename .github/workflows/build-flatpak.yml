@@ -22,7 +22,7 @@ jobs:
       - name: Install Flatpak build tools and SDKs
         run: |
           sudo apt-get update
-          sudo apt-get install -y flatpak flatpak-builder elfutils xvfb dbus-x11
+          sudo apt-get install -y flatpak flatpak-builder elfutils xvfb dbus-x11 zip
           sudo flatpak remote-add --system --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
           sudo flatpak install --system --noninteractive -y flathub \
             org.gnome.Sdk//51 \
@@ -42,12 +42,23 @@ jobs:
         run: git apply .github/patches/R2.5-photo-format.patch
           git apply .github/patches/R2.5-webp-format.patch
 
+      - name: Package complete source and build overlays
+        run: zip -qr Adrenalina-source.zip . -x './.git/*' './target/*' './.flatpak-builder/*' './Adrenalina-source.zip'
+
       - name: Build Flatpak bundle
         uses: flatpak/flatpak-github-actions/flatpak-builder@79327416609af08178ad73b352877e51450790b3 # v6
         with:
           bundle: io.github.HawkofLight.EmberGPU.flatpak
           manifest-path: flatpak/io.github.HawkofLight.EmberGPU.yml
           cache-key: flatpak-builder-${{ github.sha }}
+
+      - name: Upload source ZIP
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: Adrenalina-source
+          path: Adrenalina-source.zip
+          if-no-files-found: error
+          retention-days: 14
 
       - name: Upload installable Flatpak
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
