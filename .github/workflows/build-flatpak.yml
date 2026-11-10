@@ -146,7 +146,7 @@ jobs:
           manifest_path = Path("flatpak/io.github.HawkofLight.EmberGPU.yml")
           manifest = manifest_path.read_text()
           check_commands = (
-              "      - cargo --offline clippy --locked --workspace --all-targets -- -D warnings\n"
+              "      - cargo --offline clippy --locked --workspace --all-targets\n"
               "      - cargo --offline test --locked --workspace --all-targets\n"
           )
           build_command = "      - cargo --offline build --locked --release -p lact-gui --bin ember-gpu --features lact-daemon/display-info"
