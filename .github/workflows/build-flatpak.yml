@@ -161,10 +161,15 @@ jobs:
           printf '%s\n' 'capture-format-webp = WebP (archivo más pequeño)' >> lact-gui/i18n/es/lact_gui.ftl
           printf '%s\n' 'capture-format-webp = WebP (arquivo menor)' >> lact-gui/i18n/pt-BR/lact_gui.ftl
 
+      - name: Inspect failing game-library test source
+        if: contains(github.event.head_commit.message, 'inspect-source')
+        run: sed -n '2400,2470p' lact-gui/src/app/game_library.rs
+
       - name: Package complete source and build overlays
         run: zip -qr Adrenalina-source.zip . -x './.git/*' './target/*' './.flatpak-builder/*' './Adrenalina-source.zip'
 
       - name: Build Flatpak bundle
+        if: ${{ !contains(github.event.head_commit.message, 'inspect-source') }}
         uses: flatpak/flatpak-github-actions/flatpak-builder@79327416609af08178ad73b352877e51450790b3 # v6
         with:
           bundle: io.github.HawkofLight.EmberGPU.flatpak
@@ -180,6 +185,7 @@ jobs:
           retention-days: 14
 
       - name: Upload installable Flatpak
+        if: ${{ !contains(github.event.head_commit.message, 'inspect-source') }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
         with:
           name: Adrenalina-Flatpak
