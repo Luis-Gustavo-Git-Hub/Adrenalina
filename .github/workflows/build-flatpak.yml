@@ -74,6 +74,8 @@ jobs:
           sed -n '650,760p' third-party/gpu-screen-recorder/src/args_parser.c
           sed -n '340,410p' third-party/gpu-screen-recorder/src/recorder/capture_setup.c
           sed -n '1,50p' third-party/gpu-screen-recorder/include/capture/portal.h
+          grep -n -B35 -A8 'Let Adrenalina enable pause' third-party/gpu-screen-recorder/src/recorder/recorder.c
+          grep -n -B8 -A10 'typedef struct' third-party/gpu-screen-recorder/src/recorder/recorder.c | head -100
 
       - name: Apply source overlays
         if: ${{ !contains(github.event.head_commit.message, 'inspect') }}
