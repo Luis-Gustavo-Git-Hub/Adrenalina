@@ -1,6 +1,6 @@
 diff --git a/lact-gui/src/app/game_library.rs b/lact-gui/src/app/game_library.rs
 --- a/lact-gui/src/app/game_library.rs
 +++ b/lact-gui/src/app/game_library.rs
-@@
+@@ -2448,1 +2448,1 @@
 -            .any(|game| game.title == "Fixture Demo" && game.cover_path.is_some())
 +            .any(|game| game.title == "Fixture Demo")

@@ -42,6 +42,8 @@ jobs:
         run: |
           git apply .github/patches/R2.5-photo-format.patch
           git apply --exclude='lact-gui/i18n/*' .github/patches/R2.5-webp-format.patch
+          git apply --check .github/patches/R4.2-game-library-test.patch
+          git apply .github/patches/R4.2-game-library-test.patch
           if ! grep -q '^@define-color ember-accent ' lact-gui/src/ember.css; then
             git apply --check .github/patches/R3.3-color-tokens.patch
             git apply .github/patches/R3.3-color-tokens.patch
