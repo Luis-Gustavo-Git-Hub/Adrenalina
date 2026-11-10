@@ -97,12 +97,12 @@ diff --git a/lact-gui/i18n/en/lact_gui.ftl b/lact-gui/i18n/en/lact_gui.ftl
 diff --git a/lact-gui/i18n/es/lact_gui.ftl b/lact-gui/i18n/es/lact_gui.ftl
 --- a/lact-gui/i18n/es/lact_gui.ftl
 +++ b/lact-gui/i18n/es/lact_gui.ftl
-@@ -537,1 +537,2 @@
+@@ -536,1 +536,2 @@
  capture-format-jpeg = JPEG (archivo más pequeño)
 +capture-format-webp = WebP (archivo más pequeño)
 diff --git a/lact-gui/i18n/pt-BR/lact_gui.ftl b/lact-gui/i18n/pt-BR/lact_gui.ftl
 --- a/lact-gui/i18n/pt-BR/lact_gui.ftl
 +++ b/lact-gui/i18n/pt-BR/lact_gui.ftl
-@@ -503,1 +503,2 @@
+@@ -502,1 +502,2 @@
  capture-format-jpeg = JPEG (arquivo menor)
 +capture-format-webp = WebP (arquivo menor)
