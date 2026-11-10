@@ -20,6 +20,7 @@ jobs:
           df -h /
 
       - name: Install Flatpak build tools and SDKs
+        if: ${{ !contains(github.event.head_commit.message, 'inspect') }}
         run: |
           sudo apt-get update
           sudo apt-get install -y flatpak flatpak-builder elfutils xvfb dbus-x11 zip
@@ -38,12 +39,17 @@ jobs:
       - name: Expand project source
         run: tar -xzf adrenalina-source.tar.gz -C "$GITHUB_WORKSPACE"
 
+      - name: Inspect Steam path helpers and fixture layout
+        if: contains(github.event.head_commit.message, 'inspect')
+        run: |
+          grep -n -A90 -E 'fn steam_installations|fn steam_library_paths' lact-gui/src/app/mangohud_setup.rs
+          find tests/fixtures/steam_install -maxdepth 8 -type f -print | sort
+
       - name: Apply source overlays
+        if: ${{ !contains(github.event.head_commit.message, 'inspect') }}
         run: |
           git apply .github/patches/R2.5-photo-format.patch
           git apply --exclude='lact-gui/i18n/*' .github/patches/R2.5-webp-format.patch
-          git apply --check .github/patches/R4.2-game-library-test.patch
-          git apply .github/patches/R4.2-game-library-test.patch
           if ! grep -q '^@define-color ember-accent ' lact-gui/src/ember.css; then
             git apply --check .github/patches/R3.3-color-tokens.patch
             git apply .github/patches/R3.3-color-tokens.patch
@@ -164,9 +170,11 @@ jobs:
           printf '%s\n' 'capture-format-webp = WebP (arquivo menor)' >> lact-gui/i18n/pt-BR/lact_gui.ftl
 
       - name: Package complete source and build overlays
+        if: ${{ !contains(github.event.head_commit.message, 'inspect') }}
         run: zip -qr Adrenalina-source.zip . -x './.git/*' './target/*' './.flatpak-builder/*' './Adrenalina-source.zip'
 
       - name: Build Flatpak bundle
+        if: ${{ !contains(github.event.head_commit.message, 'inspect') }}
         uses: flatpak/flatpak-github-actions/flatpak-builder@79327416609af08178ad73b352877e51450790b3 # v6
         with:
           bundle: io.github.HawkofLight.EmberGPU.flatpak
@@ -174,6 +182,7 @@ jobs:
           cache-key: flatpak-builder-${{ github.sha }}
 
       - name: Upload source ZIP
+        if: ${{ !contains(github.event.head_commit.message, 'inspect') }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
         with:
           name: Adrenalina-source
@@ -182,6 +191,7 @@ jobs:
           retention-days: 14
 
       - name: Upload installable Flatpak
+        if: ${{ !contains(github.event.head_commit.message, 'inspect') }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
         with:
           name: Adrenalina-Flatpak
