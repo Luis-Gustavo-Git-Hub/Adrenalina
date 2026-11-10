@@ -170,6 +170,8 @@ jobs:
             printf '\\n--- %s ---\\n' "$fixture"
             cat "$fixture"
           done
+          grep -n -A65 -E 'fn find_steam_cover|fn scan_steam\(' lact-gui/src/app/game_library.rs
+          find tests/fixtures/steam -maxdepth 6 -type f -print | sort
 
       - name: Package complete source and build overlays
         run: zip -qr Adrenalina-source.zip . -x './.git/*' './target/*' './.flatpak-builder/*' './Adrenalina-source.zip'
