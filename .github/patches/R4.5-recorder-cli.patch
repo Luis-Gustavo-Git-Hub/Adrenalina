@@ -31,7 +31,7 @@ diff --git a/third-party/gpu-screen-recorder/src/args_parser.c b/third-party/gpu
 +    self->settings.adrenalina_report_ready = args_get_boolean_by_key(self->args, NUM_ARGS, "-adrenalina-report-ready", false);
 +    self->settings.adrenalina_stop_on_source_loss = args_get_boolean_by_key(self->args, NUM_ARGS, "-adrenalina-stop-on-source-loss", false);
 +    self->settings.adrenalina_screenshot_delay = args_get_i64_by_key(self->args, NUM_ARGS, "-adrenalina-screenshot-delay", 0);
-@@ -743,0 +749,5 @@
+@@ -611,0 +612,5 @@
 +    self->args[arg_index++] = (Arg){ .key = "-adrenalina-capture-source",       .optional = true, .list = false, .type = ARG_TYPE_STRING };
 +    self->args[arg_index++] = (Arg){ .key = "-adrenalina-portal-crop",          .optional = true, .list = false, .type = ARG_TYPE_STRING };
 +    self->args[arg_index++] = (Arg){ .key = "-adrenalina-report-ready",         .optional = true, .list = false, .type = ARG_TYPE_BOOLEAN };
