@@ -56,6 +56,32 @@ jobs:
               directory.mkdir(parents=True, exist_ok=True)
               (directory / ".gitkeep").write_text("Installed game fixture.\n")
           PY
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          source = Path("lact-gui/src/app/game_library.rs")
+          text = source.read_text()
+          if "mod scanning;" in text:
+              raise SystemExit("game_library.rs scanning split was already applied")
+          start = text.find("fn scan_installed_games(")
+          if start < 0:
+              raise SystemExit("Could not locate scan_installed_games in game_library.rs")
+          start = text.rfind("\\n", 0, start) + 1
+          end = text.find("\\nmod tests {", start)
+          if end < 0:
+              raise SystemExit("Could not locate the game_library.rs test module")
+          scanning = text[start:end].rstrip()
+          scanning = re.sub(
+              r"(?m)^(?=(?:fn|struct|enum|type|const|static)\\b)",
+              "pub(super) ",
+              scanning,
+          )
+          module_dir = source.parent / "game_library"
+          module_dir.mkdir(parents=True, exist_ok=True)
+          (module_dir / "scanning.rs").write_text("use super::*;\\n\\n" + scanning + "\\n")
+          source.write_text(text[:start] + "mod scanning;\\nuse scanning::*;\\n\\n" + text[end + 1 :])
+          PY
           if ! grep -q '^@define-color ember-accent ' lact-gui/src/ember.css; then
             git apply --check .github/patches/R3.3-color-tokens.patch
             git apply .github/patches/R3.3-color-tokens.patch
