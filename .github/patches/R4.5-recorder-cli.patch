@@ -7,7 +7,7 @@ diff --git a/third-party/gpu-screen-recorder/include/recorder/settings.h b/third
 @@ -53,0 +56,2 @@
 +    bool adrenalina_report_ready;
 +    bool adrenalina_stop_on_source_loss;
-@@ -70,0 +75 @@
+@@ -49,0 +52 @@
 +    int64_t adrenalina_screenshot_delay;
 diff --git a/third-party/gpu-screen-recorder/include/args_parser.h b/third-party/gpu-screen-recorder/include/args_parser.h
 --- a/third-party/gpu-screen-recorder/include/args_parser.h
