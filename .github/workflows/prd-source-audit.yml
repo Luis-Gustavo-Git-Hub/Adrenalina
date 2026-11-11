@@ -57,6 +57,17 @@ jobs:
                   for number, line in enumerate(path.read_text(errors="replace").splitlines(), 1):
                       if declaration.match(line):
                           print(f"{number}: {line.strip()[:200]}")
+          print("## capture completion code excerpts")
+          for relative, first, last in (
+              ("lact-gui/src/app/capture/process.rs", 150, 350),
+              ("lact-gui/src/app/capture/page.rs", 20, 130),
+              ("lact-gui/src/app/capture/page.rs", 585, 650),
+          ):
+              path = root / relative
+              print(f"--- {relative}:{first}-{last} ---")
+              for number, line in enumerate(path.read_text(errors="replace").splitlines(), 1):
+                  if first <= number <= last:
+                      print(f"{number}: {line[:240]}")
           print("## game_library.rs top-level outline")
           library_path = root / "lact-gui/src/app/game_library.rs"
           outline = re.compile(r"^(?:pub(?:\([^)]*\))?\s+)?(?:struct|enum|trait|type|const|static|fn|mod|impl)\b")
