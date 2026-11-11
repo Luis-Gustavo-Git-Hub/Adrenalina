@@ -136,10 +136,26 @@ jobs:
               for number, line in enumerate(path.read_text(errors="replace").splitlines(), 1):
                   if blocking.search(line):
                       print(f"{relative}:{number}:{line.strip()[:240]}")
-                    print("## unwrap/expect counts in PRD audit targets")
+          print("## unwrap/expect counts in PRD audit targets")
           for relative in candidates:
               path = root / relative
               if path.exists():
                   text = path.read_text(errors="replace")
                   print(f"{relative}: unwrap={text.count('.unwrap(')} expect={text.count('.expect(')}")
+          print("## GameMode and selected preset flow")
+          game_mode_terms = re.compile(r"gamemode|game_mode|game mode|selected[_ ]?preset|preset", re.I)
+          printed = 0
+          for path in sorted((root / "lact-gui/src").rglob("*.rs")):
+              lines = path.read_text(errors="replace").splitlines()
+              matches = [(number, line) for number, line in enumerate(lines, 1) if game_mode_terms.search(line)]
+              if matches:
+                  print(f"--- {path.relative_to(root)} ---")
+                  for number, line in matches:
+                      print(f"{number}: {line.strip()[:240]}")
+                      printed += 1
+                      if printed >= 500:
+                          break
+              if printed >= 500:
+                  print("GameMode search output capped at 500 matching lines.")
+                  break
           PY
