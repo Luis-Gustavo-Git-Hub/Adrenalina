@@ -79,8 +79,9 @@ jobs:
           for relative, first, last in (
               ("lact-gui/src/app/capture/process.rs", 250, 350),
               ("lact-gui/src/app/capture/page.rs", 20, 130),
+              ("lact-gui/src/app/capture/page.rs", 130, 320),
               ("lact-gui/src/app/capture/page.rs", 300, 585),
-              ("lact-gui/src/app/capture/page.rs", 585, 650),
+              ("lact-gui/src/app/capture/page.rs", 585, 803),
           ):
               path = root / relative
               print(f"--- {relative}:{first}-{last} ---")
