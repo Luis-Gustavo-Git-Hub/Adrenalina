@@ -192,10 +192,10 @@ jobs:
           if "async fn copy_capture_to_clipboard(" not in page:
               page = page.replace(helper_anchor, helper + helper_anchor, 1)
 
-          saved_marker = """                    let is_photo = matches!(mode, Mode::Photo { .. });
-                    *last.borrow_mut() = Some((path.clone(), is_photo));"""
-          saved_replacement = """                    let is_photo = matches!(mode, Mode::Photo { .. });
-                    if let Err(error) = copy_capture_to_clipboard(&parent, &path, is_photo).await {
+          saved_marker = "let is_photo = matches!(mode, Mode::Photo { .. });\\n"
+          if saved_marker not in page:
+              raise SystemExit("Could not locate successful capture completion")
+          saved_replacement = saved_marker + """                    if let Err(error) = copy_capture_to_clipboard(&parent, &path, is_photo).await {
                         tracing::warn!(%error, "Could not copy completed capture to clipboard");
                         status.set_text(&fl!(
                             I18N,
@@ -203,9 +203,7 @@ jobs:
                             error = error.to_string()
                         ));
                     }
-                    *last.borrow_mut() = Some((path.clone(), is_photo));"""
-          if saved_marker not in page:
-              raise SystemExit("Could not locate successful capture completion")
+          """
           page = page.replace(saved_marker, saved_replacement, 1)
           page_path.write_text(page)
 
