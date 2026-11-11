@@ -1,5 +1,4 @@
 diff --git a/third-party/gpu-screen-recorder/include/recorder/settings.h b/third-party/gpu-screen-recorder/include/recorder/settings.h
-index 0000000..1111111 100644
 --- a/third-party/gpu-screen-recorder/include/recorder/settings.h
 +++ b/third-party/gpu-screen-recorder/include/recorder/settings.h
 @@ -20,1 +20,3 @@
@@ -14,14 +13,12 @@ index 0000000..1111111 100644
      int64_t fps;
 +    int64_t adrenalina_screenshot_delay;
 diff --git a/third-party/gpu-screen-recorder/include/args_parser.h b/third-party/gpu-screen-recorder/include/args_parser.h
-index 0000000..1111111 100644
 --- a/third-party/gpu-screen-recorder/include/args_parser.h
 +++ b/third-party/gpu-screen-recorder/include/args_parser.h
 @@ -15,1 +15,1 @@
 -#define NUM_ARGS 40
 +#define NUM_ARGS 45
 diff --git a/third-party/gpu-screen-recorder/include/capture/portal.h b/third-party/gpu-screen-recorder/include/capture/portal.h
-index 0000000..1111111 100644
 --- a/third-party/gpu-screen-recorder/include/capture/portal.h
 +++ b/third-party/gpu-screen-recorder/include/capture/portal.h
 @@ -10,1 +10,4 @@
@@ -30,7 +27,6 @@ index 0000000..1111111 100644
 +    const char *adrenalina_portal_crop;
 +    bool adrenalina_stop_on_source_loss;
 diff --git a/third-party/gpu-screen-recorder/src/args_parser.c b/third-party/gpu-screen-recorder/src/args_parser.c
-index 0000000..1111111 100644
 --- a/third-party/gpu-screen-recorder/src/args_parser.c
 +++ b/third-party/gpu-screen-recorder/src/args_parser.c
 @@ -293,1 +293,6 @@
@@ -48,7 +44,6 @@ index 0000000..1111111 100644
 +    self->args[arg_index++] = (Arg){ .key = "-adrenalina-stop-on-source-loss",.optional = true,  .list = false, .type = ARG_TYPE_BOOLEAN };
 +    self->args[arg_index++] = (Arg){ .key = "-adrenalina-screenshot-delay",   .optional = true,  .list = false, .type = ARG_TYPE_I64, .integer_value_min = 0, .integer_value_max = 10 };
 diff --git a/third-party/gpu-screen-recorder/src/recorder/capture_setup.c b/third-party/gpu-screen-recorder/src/recorder/capture_setup.c
-index 0000000..1111111 100644
 --- a/third-party/gpu-screen-recorder/src/recorder/capture_setup.c
 +++ b/third-party/gpu-screen-recorder/src/recorder/capture_setup.c
 @@ -383,1 +383,4 @@
@@ -57,7 +52,6 @@ index 0000000..1111111 100644
 +        portal_params.adrenalina_portal_crop = settings->adrenalina_portal_crop;
 +        portal_params.adrenalina_stop_on_source_loss = settings->adrenalina_stop_on_source_loss;
 diff --git a/third-party/gpu-screen-recorder/src/capture/portal.c b/third-party/gpu-screen-recorder/src/capture/portal.c
-index 0000000..1111111 100644
 --- a/third-party/gpu-screen-recorder/src/capture/portal.c
 +++ b/third-party/gpu-screen-recorder/src/capture/portal.c
 @@ -223,1 +223,1 @@
@@ -70,7 +64,6 @@ index 0000000..1111111 100644
 -    cap_portal->stop_on_source_loss = getenv("ADRENALINA_STOP_ON_SOURCE_LOSS") != NULL;
 +    cap_portal->stop_on_source_loss = params->adrenalina_stop_on_source_loss;
 diff --git a/third-party/gpu-screen-recorder/src/recorder/screenshot.c b/third-party/gpu-screen-recorder/src/recorder/screenshot.c
-index 0000000..1111111 100644
 --- a/third-party/gpu-screen-recorder/src/recorder/screenshot.c
 +++ b/third-party/gpu-screen-recorder/src/recorder/screenshot.c
 @@ -124,4 +124,2 @@
@@ -80,14 +73,12 @@ index 0000000..1111111 100644
 -        (delay_seconds >= 0 && delay_seconds <= 10 ? delay_seconds : 0);
 +        settings->adrenalina_screenshot_delay;
 diff --git a/third-party/gpu-screen-recorder/src/recorder/recorder.c b/third-party/gpu-screen-recorder/src/recorder/recorder.c
-index 0000000..1111111 100644
 --- a/third-party/gpu-screen-recorder/src/recorder/recorder.c
 +++ b/third-party/gpu-screen-recorder/src/recorder/recorder.c
 @@ -937,1 +937,1 @@
 -    if(getenv("ADRENALINA_REPORT_READY")) {
 +    if(self->settings.adrenalina_report_ready) {
 diff --git a/lact-gui/src/app/capture/process.rs b/lact-gui/src/app/capture/process.rs
-index 0000000..1111111 100644
 --- a/lact-gui/src/app/capture/process.rs
 +++ b/lact-gui/src/app/capture/process.rs
 @@ -198,2 +198,26 @@
