@@ -75,7 +75,7 @@ jobs:
                           last = min(len(lines), number + 8)
                           for index in range(first, last + 1):
                               print(f"{index}: {lines[index - 1][:240]}")
-                    print("## capture completion code excerpts")
+          print("## capture completion code excerpts")
           for relative, first, last in (
               ("lact-gui/src/app/capture/process.rs", 150, 350),
               ("lact-gui/src/app/capture/page.rs", 20, 130),
