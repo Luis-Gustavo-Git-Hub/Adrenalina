@@ -46,7 +46,7 @@ jobs:
                   print(f"{relative}: {len(path.read_text(errors='replace').splitlines())} lines")
           print("## game_library.rs top-level outline")
           library_path = root / "lact-gui/src/app/game_library.rs"
-          outline = re.compile(r"^(?:pub(?:\\([^)]*\\))?\\s+)?(?:struct|enum|trait|type|const|static|fn|mod|impl)\\b")
+          outline = re.compile(r"^(?:pub(?:\([^)]*\))?\s+)?(?:struct|enum|trait|type|const|static|fn|mod|impl)\b")
           for number, line in enumerate(library_path.read_text(errors="replace").splitlines(), 1):
               if outline.match(line):
                   print(f"{number}: {line.strip()[:220]}")
