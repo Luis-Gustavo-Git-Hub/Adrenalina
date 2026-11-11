@@ -68,7 +68,9 @@ jobs:
           if start < 0:
               raise SystemExit("Could not locate scan_installed_games in game_library.rs")
           start = text.rfind("\n", 0, start) + 1
-          end = text.find("\nmod tests {", start)
+          end = text.find("\n#[cfg(test)]\nmod tests {", start)
+          if end < 0:
+              end = text.find("\nmod tests {", start)
           if end < 0:
               raise SystemExit("Could not locate the game_library.rs test module")
           scanning = text[start:end].rstrip()
