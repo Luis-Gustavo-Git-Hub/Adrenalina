@@ -56,6 +56,13 @@ jobs:
               path = root / "lact-gui/src/app/capture.rs"
               if path.exists():
                   capture_files = [path]
+          print("## game_library.rs test outline")
+          inside_tests = False
+          for number, line in enumerate(library_path.read_text(errors="replace").splitlines(), 1):
+              if re.match(r"^\\s*mod tests\\s*\\{", line):
+                  inside_tests = True
+              if inside_tests and re.match(r"^\\s*(?:pub(?:\\([^)]*\\))?\\s+)?fn\\s+", line):
+                  print(f"{number}: {line.strip()}")
           print("## Replay, microphone, actions, and shortcut markers")
           markers = re.compile(r"replay|instant.?replay|microphone|microphone|audio|shortcut|keybind|hotkey", re.I)
           for path in capture_files:
