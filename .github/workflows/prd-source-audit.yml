@@ -45,7 +45,7 @@ jobs:
               if path.exists():
                   print(f"{relative}: {len(path.read_text(errors='replace').splitlines())} lines")
           print("## capture module outlines")
-          declaration = re.compile(r"^(?:pub(?:\\([^)]*\\))?\\s+)?(?:async\\s+)?(?:struct|enum|trait|type|const|static|fn|mod|impl)\\b")
+          declaration = re.compile(r"^(?:pub(?:\([^)]*\))?\s+)?(?:async\s+)?(?:struct|enum|trait|type|const|static|fn|mod|impl)\b")
           for relative in (
               "lact-gui/src/app/capture/page.rs",
               "lact-gui/src/app/capture/process.rs",
