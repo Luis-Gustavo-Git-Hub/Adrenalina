@@ -1,66 +1,59 @@
 diff --git a/third-party/gpu-screen-recorder/include/recorder/settings.h b/third-party/gpu-screen-recorder/include/recorder/settings.h
 --- a/third-party/gpu-screen-recorder/include/recorder/settings.h
 +++ b/third-party/gpu-screen-recorder/include/recorder/settings.h
-@@ -20,1 +20,3 @@
-     const char *capture_source;
+@@ -20,0 +21,2 @@
 +    const char *adrenalina_capture_source;
 +    const char *adrenalina_portal_crop;
-@@ -53,1 +55,3 @@
-     bool restore_portal_session;
+@@ -53,0 +56,2 @@
 +    bool adrenalina_report_ready;
 +    bool adrenalina_stop_on_source_loss;
-@@ -70,1 +74,2 @@
-     int64_t fps;
+@@ -70,0 +75 @@
 +    int64_t adrenalina_screenshot_delay;
 diff --git a/third-party/gpu-screen-recorder/include/args_parser.h b/third-party/gpu-screen-recorder/include/args_parser.h
 --- a/third-party/gpu-screen-recorder/include/args_parser.h
 +++ b/third-party/gpu-screen-recorder/include/args_parser.h
-@@ -15,1 +15,1 @@
+@@ -15 +15 @@
 -#define NUM_ARGS 40
 +#define NUM_ARGS 45
 diff --git a/third-party/gpu-screen-recorder/include/capture/portal.h b/third-party/gpu-screen-recorder/include/capture/portal.h
 --- a/third-party/gpu-screen-recorder/include/capture/portal.h
 +++ b/third-party/gpu-screen-recorder/include/capture/portal.h
-@@ -10,1 +10,4 @@
-     bool restore_portal_session;
+@@ -10,0 +11,3 @@
 +    const char *adrenalina_capture_source;
 +    const char *adrenalina_portal_crop;
 +    bool adrenalina_stop_on_source_loss;
 diff --git a/third-party/gpu-screen-recorder/src/args_parser.c b/third-party/gpu-screen-recorder/src/args_parser.c
 --- a/third-party/gpu-screen-recorder/src/args_parser.c
 +++ b/third-party/gpu-screen-recorder/src/args_parser.c
-@@ -293,1 +293,6 @@
-     self->settings.capture_source = args_get_value_by_key(self->args, NUM_ARGS, "-w");
+@@ -293,0 +294,5 @@
 +    self->settings.adrenalina_capture_source = args_get_value_by_key(self->args, NUM_ARGS, "-adrenalina-capture-source");
 +    self->settings.adrenalina_portal_crop = args_get_value_by_key(self->args, NUM_ARGS, "-adrenalina-portal-crop");
 +    self->settings.adrenalina_report_ready = args_get_boolean_by_key(self->args, NUM_ARGS, "-adrenalina-report-ready", false);
 +    self->settings.adrenalina_stop_on_source_loss = args_get_boolean_by_key(self->args, NUM_ARGS, "-adrenalina-stop-on-source-loss", false);
 +    self->settings.adrenalina_screenshot_delay = args_get_i64_by_key(self->args, NUM_ARGS, "-adrenalina-screenshot-delay", 0);
-@@ -743,1 +748,6 @@
-     self->args[arg_index++] = (Arg){ .key = "-ipc",                           .optional = true,  .list = false, .type = ARG_TYPE_STRING  };
-+    self->args[arg_index++] = (Arg){ .key = "-adrenalina-capture-source",      .optional = true,  .list = false, .type = ARG_TYPE_STRING  };
-+    self->args[arg_index++] = (Arg){ .key = "-adrenalina-portal-crop",         .optional = true,  .list = false, .type = ARG_TYPE_STRING  };
-+    self->args[arg_index++] = (Arg){ .key = "-adrenalina-report-ready",       .optional = true,  .list = false, .type = ARG_TYPE_BOOLEAN };
-+    self->args[arg_index++] = (Arg){ .key = "-adrenalina-stop-on-source-loss",.optional = true,  .list = false, .type = ARG_TYPE_BOOLEAN };
-+    self->args[arg_index++] = (Arg){ .key = "-adrenalina-screenshot-delay",   .optional = true,  .list = false, .type = ARG_TYPE_I64, .integer_value_min = 0, .integer_value_max = 10 };
+@@ -743,0 +749,5 @@
++    self->args[arg_index++] = (Arg){ .key = "-adrenalina-capture-source",       .optional = true, .list = false, .type = ARG_TYPE_STRING };
++    self->args[arg_index++] = (Arg){ .key = "-adrenalina-portal-crop",          .optional = true, .list = false, .type = ARG_TYPE_STRING };
++    self->args[arg_index++] = (Arg){ .key = "-adrenalina-report-ready",         .optional = true, .list = false, .type = ARG_TYPE_BOOLEAN };
++    self->args[arg_index++] = (Arg){ .key = "-adrenalina-stop-on-source-loss",  .optional = true, .list = false, .type = ARG_TYPE_BOOLEAN };
++    self->args[arg_index++] = (Arg){ .key = "-adrenalina-screenshot-delay",     .optional = true, .list = false, .type = ARG_TYPE_I64, .integer_value_min = 0, .integer_value_max = 10 };
 diff --git a/third-party/gpu-screen-recorder/src/recorder/capture_setup.c b/third-party/gpu-screen-recorder/src/recorder/capture_setup.c
 --- a/third-party/gpu-screen-recorder/src/recorder/capture_setup.c
 +++ b/third-party/gpu-screen-recorder/src/recorder/capture_setup.c
-@@ -383,1 +383,4 @@
-         portal_params.restore_portal_session = settings->restore_portal_session;
+@@ -383,0 +384,3 @@
 +        portal_params.adrenalina_capture_source = settings->adrenalina_capture_source;
 +        portal_params.adrenalina_portal_crop = settings->adrenalina_portal_crop;
 +        portal_params.adrenalina_stop_on_source_loss = settings->adrenalina_stop_on_source_loss;
 diff --git a/third-party/gpu-screen-recorder/src/capture/portal.c b/third-party/gpu-screen-recorder/src/capture/portal.c
 --- a/third-party/gpu-screen-recorder/src/capture/portal.c
 +++ b/third-party/gpu-screen-recorder/src/capture/portal.c
-@@ -223,1 +223,1 @@
+@@ -223 +223 @@
 -    const char *source = getenv("ADRENALINA_CAPTURE_SOURCE");
 +    const char *source = self->params.adrenalina_capture_source;
-@@ -280,1 +280,1 @@
+@@ -280 +280 @@
 -    const char *crop = getenv("ADRENALINA_PORTAL_CROP");
 +    const char *crop = self->params.adrenalina_portal_crop;
-@@ -583,1 +583,1 @@
+@@ -583 +583 @@
 -    cap_portal->stop_on_source_loss = getenv("ADRENALINA_STOP_ON_SOURCE_LOSS") != NULL;
 +    cap_portal->stop_on_source_loss = params->adrenalina_stop_on_source_loss;
 diff --git a/third-party/gpu-screen-recorder/src/recorder/screenshot.c b/third-party/gpu-screen-recorder/src/recorder/screenshot.c
@@ -69,13 +62,14 @@ diff --git a/third-party/gpu-screen-recorder/src/recorder/screenshot.c b/third-p
 @@ -124,4 +124,2 @@
 -    const char *delay_value = getenv("ADRENALINA_SCREENSHOT_DELAY");
 -    const long delay_seconds = delay_value ? strtol(delay_value, NULL, 10) : 0;
-     const double deadline = clock_get_monotonic_seconds() +
+-    const double deadline = clock_get_monotonic_seconds() +
 -        (delay_seconds >= 0 && delay_seconds <= 10 ? delay_seconds : 0);
++    const double deadline = clock_get_monotonic_seconds() +
 +        settings->adrenalina_screenshot_delay;
 diff --git a/third-party/gpu-screen-recorder/src/recorder/recorder.c b/third-party/gpu-screen-recorder/src/recorder/recorder.c
 --- a/third-party/gpu-screen-recorder/src/recorder/recorder.c
 +++ b/third-party/gpu-screen-recorder/src/recorder/recorder.c
-@@ -937,1 +937,1 @@
+@@ -937 +937 @@
 -    if(getenv("ADRENALINA_REPORT_READY")) {
 +    if(self->settings.adrenalina_report_ready) {
 diff --git a/lact-gui/src/app/capture/process.rs b/lact-gui/src/app/capture/process.rs
