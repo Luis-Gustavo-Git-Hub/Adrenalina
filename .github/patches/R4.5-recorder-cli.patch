@@ -90,7 +90,7 @@ diff --git a/lact-gui/src/app/capture/process.rs b/lact-gui/src/app/capture/proc
 index 0000000..1111111 100644
 --- a/lact-gui/src/app/capture/process.rs
 +++ b/lact-gui/src/app/capture/process.rs
-@@ -225,2 +225,27 @@
+@@ -198,2 +198,26 @@
 -        let args = recorder_args(mode, cursor, token_path, token_path.is_some(), &path);
 +        let mut args = recorder_args(mode, cursor, token_path, token_path.is_some(), &path);
 +        args.extend(["-adrenalina-stop-on-source-loss", "yes"].map(OsString::from));
