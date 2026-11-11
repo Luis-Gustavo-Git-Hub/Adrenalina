@@ -40,6 +40,65 @@ jobs:
           cp README.md "$RUNNER_TEMP/Adrenalina-README.md"
           tar -xzf adrenalina-source.tar.gz -C "$GITHUB_WORKSPACE"
           cp "$RUNNER_TEMP/Adrenalina-README.md" README.md
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          path = Path("lact-gui/src/app.rs")
+          source = path.read_text()
+          old_calls = source.count(".apply_performance_level(&gpu_id, level)")
+          if old_calls != 2:
+              raise SystemExit(f"Expected 2 GameMode-only apply_performance_level calls, found {old_calls}")
+          source = source.replace(
+              ".apply_performance_level(&gpu_id, level)",
+              ".set_performance_level(&gpu_id, level)",
+          )
+
+          pattern = re.compile(
+              r"(?P<call>\\.set_performance_level\\(&gpu_id, level\\)\\n"
+              r"(?P<chain_indent>[ \\t]*)\\.await\\n"
+              r"(?P<match_indent>[ \\t]*)\\{\\n"
+              r"(?P<arm_indent>[ \\t]*)Ok\\(\\(\\)\\) => \\{)"
+          )
+          matches = list(pattern.finditer(source))
+          if len(matches) != 2:
+              raise SystemExit(f"Expected 2 GameMode result branches, found {len(matches)}")
+          for match in reversed(matches):
+              indent = match.group("arm_indent")
+              replacement = (
+                  match.group("call")
+                  + "\\n"
+                  + match.group("chain_indent")
+                  + ".await\\n"
+                  + match.group("match_indent")
+                  + "{\\n"
+                  + indent
+                  + "Ok(_) => {\\n"
+                  + indent
+                  + "    self.daemon_client\\n"
+                  + indent
+                  + "        .confirm_pending_config(ConfirmCommand::Confirm)\\n"
+                  + indent
+                  + "        .await?;"
+              )
+              source = source[:match.start()] + replacement + source[match.end():]
+
+          toggle_start = source.find("AppMsg::ToggleGamemodePreset { level, enabled } => {")
+          toggle_end = source.find("AppMsg::ApplyChanges => {", toggle_start)
+          if toggle_start < 0 or toggle_end < 0:
+              raise SystemExit("Could not locate the GameMode preset toggle handler")
+          toggle = source[toggle_start:toggle_end]
+          expected = "self.set_performance_mode(Some(level));\\n"
+          if toggle.count(expected) != 1:
+              raise SystemExit("Could not locate the successful GameMode preset UI update")
+          toggle = toggle.replace(
+              expected,
+              expected + "                                self.dashboard.set_active_preset(Some(level));\\n",
+              1,
+          )
+          source = source[:toggle_start] + toggle + source[toggle_end:]
+          path.write_text(source)
+          PY
 
       - name: Apply source overlays
         run: |
