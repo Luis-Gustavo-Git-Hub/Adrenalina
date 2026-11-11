@@ -40,8 +40,8 @@ jobs:
 
       - name: Apply source overlays
         run: |
-          git apply --check .github/patches/R4.5-recorder-cli.patch
-          git apply .github/patches/R4.5-recorder-cli.patch
+          git apply --ignore-space-change --ignore-whitespace --check .github/patches/R4.5-recorder-cli.patch
+          git apply --ignore-space-change --ignore-whitespace .github/patches/R4.5-recorder-cli.patch
           git apply .github/patches/R2.5-photo-format.patch
           git apply --exclude='lact-gui/i18n/*' .github/patches/R2.5-webp-format.patch
           python3 - <<'PY'
