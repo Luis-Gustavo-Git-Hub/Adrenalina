@@ -149,6 +149,14 @@ jobs:
               print(f"--- app.rs:{first}-{last} ---")
               for number in range(first, min(last, len(app_lines)) + 1):
                   print(f"{number}: {app_lines[number - 1]}")
+          print("## Confirmation helper implementations")
+          for number, line in enumerate(app_lines, 1):
+              if "ask_settings_confirmation" in line or "confirm_pending_config" in line:
+                  first = max(1, number - 8)
+                  last = min(len(app_lines), number + 30)
+                  print(f"--- app.rs:{first}-{last} ---")
+                  for index in range(first, last + 1):
+                      print(f"{index}: {app_lines[index - 1]}")
           config_path = root / "lact-gui/src/config.rs"
           print("--- config.rs GameMode config ---")
           for number, line in enumerate(config_path.read_text(errors="replace").splitlines(), 1):
