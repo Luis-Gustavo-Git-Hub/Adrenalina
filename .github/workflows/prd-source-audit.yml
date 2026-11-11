@@ -57,7 +57,25 @@ jobs:
                   for number, line in enumerate(path.read_text(errors="replace").splitlines(), 1):
                       if declaration.match(line):
                           print(f"{number}: {line.strip()[:200]}")
-          print("## capture completion code excerpts")
+          print("## capture settings UI and CSS")
+          for relative in (
+              "lact-gui/src/app/capture/settings.rs",
+              "lact-gui/src/ember.css",
+          ):
+              path = root / relative
+              print(f"--- {relative} ---")
+              lines = path.read_text(errors="replace").splitlines()
+              if relative.endswith("settings.rs"):
+                  for number, line in enumerate(lines, 1):
+                      print(f"{number}: {line[:240]}")
+              else:
+                  for number, line in enumerate(lines, 1):
+                      if "capture" in line.lower() or "ember-gaming-panel" in line:
+                          first = max(1, number - 3)
+                          last = min(len(lines), number + 8)
+                          for index in range(first, last + 1):
+                              print(f"{index}: {lines[index - 1][:240]}")
+                    print("## capture completion code excerpts")
           for relative, first, last in (
               ("lact-gui/src/app/capture/process.rs", 150, 350),
               ("lact-gui/src/app/capture/page.rs", 20, 130),
