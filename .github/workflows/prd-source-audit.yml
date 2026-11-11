@@ -112,7 +112,31 @@ jobs:
               for number, line in enumerate(path.read_text(errors="replace").splitlines(), 1):
                   if markers.search(line):
                       print(f"{path.relative_to(root)}:{number}:{line.strip()[:240]}")
-          print("## unwrap/expect counts in PRD audit targets")
+          print("## R4.2 unwrap/expect locations")
+          for relative in (
+              "lact-gui/src/app/game_details.rs",
+              "lact-gui/src/app/mangohud_setup.rs",
+              "lact-gui/src/app/game_library.rs",
+          ):
+              path = root / relative
+              for number, line in enumerate(path.read_text(errors="replace").splitlines(), 1):
+                  if ".unwrap(" in line or ".expect(" in line:
+                      print(f"{relative}:{number}:{line.strip()[:240]}")
+          print("## R4.3 blocking-I/O candidates in GTK modules")
+          blocking = re.compile(r"thread::sleep|fs::read_to_string|fs::read_dir|fs::metadata|File::open|Command::new|\\.wait\\(\\)|\\.status\\(\\)")
+          for relative in (
+              "lact-gui/src/app/capture/page.rs",
+              "lact-gui/src/app/capture/settings.rs",
+              "lact-gui/src/app/capture/toolbar.rs",
+              "lact-gui/src/app/game_details.rs",
+              "lact-gui/src/app/mangohud_setup.rs",
+              "lact-gui/src/app/game_library.rs",
+          ):
+              path = root / relative
+              for number, line in enumerate(path.read_text(errors="replace").splitlines(), 1):
+                  if blocking.search(line):
+                      print(f"{relative}:{number}:{line.strip()[:240]}")
+                    print("## unwrap/expect counts in PRD audit targets")
           for relative in candidates:
               path = root / relative
               if path.exists():
