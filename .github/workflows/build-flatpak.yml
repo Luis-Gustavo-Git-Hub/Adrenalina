@@ -55,10 +55,10 @@ jobs:
           )
 
           pattern = re.compile(
-              r"(?P<call>\\.set_performance_level\\(&gpu_id, level\\)\\n"
-              r"(?P<chain_indent>[ \\t]*)\\.await\\n"
-              r"(?P<match_indent>[ \\t]*)\\{\\n"
-              r"(?P<arm_indent>[ \\t]*)Ok\\(\\(\\)\\) => \\{)"
+              r"(?P<call>\.set_performance_level\(&gpu_id, level\)\n"
+              r"(?P<chain_indent>[ \t]*)\.await\n"
+              r"(?P<match_indent>[ \t]*)\{\n"
+              r"(?P<arm_indent>[ \t]*)Ok\(\(\)\) => \{)"
           )
           matches = list(pattern.finditer(source))
           if len(matches) != 2:
@@ -67,17 +67,17 @@ jobs:
               indent = match.group("arm_indent")
               replacement = (
                   match.group("call")
-                  + "\\n"
+                  + "\n"
                   + match.group("chain_indent")
-                  + ".await\\n"
+                  + ".await\n"
                   + match.group("match_indent")
-                  + "{\\n"
+                  + "{\n"
                   + indent
-                  + "Ok(_) => {\\n"
+                  + "Ok(_) => {\n"
                   + indent
-                  + "    self.daemon_client\\n"
+                  + "    self.daemon_client\n"
                   + indent
-                  + "        .confirm_pending_config(ConfirmCommand::Confirm)\\n"
+                  + "        .confirm_pending_config(ConfirmCommand::Confirm)\n"
                   + indent
                   + "        .await?;"
               )
@@ -88,12 +88,12 @@ jobs:
           if toggle_start < 0 or toggle_end < 0:
               raise SystemExit("Could not locate the GameMode preset toggle handler")
           toggle = source[toggle_start:toggle_end]
-          expected = "self.set_performance_mode(Some(level));\\n"
+          expected = "self.set_performance_mode(Some(level));\n"
           if toggle.count(expected) != 1:
               raise SystemExit("Could not locate the successful GameMode preset UI update")
           toggle = toggle.replace(
               expected,
-              expected + "                                self.dashboard.set_active_preset(Some(level));\\n",
+              expected + "                                self.dashboard.set_active_preset(Some(level));\n",
               1,
           )
           source = source[:toggle_start] + toggle + source[toggle_end:]
