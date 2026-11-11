@@ -192,7 +192,7 @@ jobs:
           if "async fn copy_capture_to_clipboard(" not in page:
               page = page.replace(helper_anchor, helper + helper_anchor, 1)
 
-          saved_marker = "let is_photo = matches!(mode, Mode::Photo { .. });\\n"
+          saved_marker = "let is_photo = matches!(mode, Mode::Photo { .. });\n"
           if saved_marker not in page:
               raise SystemExit("Could not locate successful capture completion")
           saved_replacement = saved_marker + """                    if let Err(error) = copy_capture_to_clipboard(&parent, &path, is_photo).await {
