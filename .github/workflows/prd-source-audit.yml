@@ -79,7 +79,7 @@ jobs:
           for relative, first, last in (
               ("lact-gui/src/app/capture/process.rs", 250, 350),
               ("lact-gui/src/app/capture/page.rs", 20, 130),
-              ("lact-gui/src/app/capture/page.rs", 130, 360),
+              ("lact-gui/src/app/capture/page.rs", 300, 585),
               ("lact-gui/src/app/capture/page.rs", 585, 650),
           ):
               path = root / relative
