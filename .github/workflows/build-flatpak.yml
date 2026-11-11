@@ -107,6 +107,141 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
 
+          settings_path = Path("lact-gui/src/app/capture/settings.rs")
+          settings = settings_path.read_text()
+          row_marker = 'row.add_css_class("ember-game-setting-row");'
+          capture_row = row_marker + '\n    row.add_css_class("ember-capture-setting-row");'
+          if "ember-capture-setting-row" not in settings:
+              if row_marker not in settings:
+                  raise SystemExit("Could not locate capture setting row")
+              settings = settings.replace(row_marker, capture_row, 1)
+          settings_path.write_text(settings)
+
+          page_path = Path("lact-gui/src/app/capture/page.rs")
+          page = page_path.read_text()
+          margin_marker = "quick_settings.set_margin_all(8);"
+          if "quick_settings.add_css_class(\"ember-capture-settings-content\")" not in page:
+              if margin_marker not in page:
+                  raise SystemExit("Could not locate capture settings panel")
+              page = page.replace(
+                  margin_marker,
+                  margin_marker + '\n    quick_settings.add_css_class("ember-capture-settings-content");',
+                  1,
+              )
+
+          helper_anchor = "fn install_notification_actions(application: &gtk::Application) {"
+          helper = """async fn copy_capture_to_clipboard(
+              parent: &adw::ApplicationWindow,
+              path: &std::path::Path,
+              is_photo: bool,
+          ) -> anyhow::Result<()> {
+              let clipboard = gtk::prelude::WidgetExt::display(parent).clipboard();
+              if is_photo {
+                  let path = path.to_path_buf();
+                  let (width, height, stride, has_alpha, pixels) = gio::spawn_blocking(move || {
+                      let pixbuf = gdk_pixbuf::Pixbuf::from_file(path)?;
+                      Ok::<_, glib::Error>((
+                          pixbuf.width(),
+                          pixbuf.height(),
+                          pixbuf.rowstride() as usize,
+                          pixbuf.has_alpha(),
+                          pixbuf.read_pixel_bytes().as_ref().to_vec(),
+                      ))
+                  })
+                  .await
+                  .map_err(|_| anyhow::anyhow!("capture clipboard worker failed"))??;
+                  let texture = gdk::MemoryTexture::new(
+                      width,
+                      height,
+                      if has_alpha {
+                          gdk::MemoryFormat::R8g8b8a8
+                      } else {
+                          gdk::MemoryFormat::R8g8b8
+                      },
+                      &glib::Bytes::from_owned(pixels),
+                      stride,
+                  );
+                  clipboard.set_texture(&texture);
+              } else {
+                  let uri = gio::File::for_path(path).uri();
+                  let uri_list = format!("{uri}\\r\\n");
+                  let gnome_copy = format!("copy\\n{uri}\\n");
+                  let providers = [
+                      gdk::ContentProvider::for_bytes(
+                          "text/uri-list",
+                          &glib::Bytes::from(uri_list.into_bytes()),
+                      ),
+                      gdk::ContentProvider::for_bytes(
+                          "x-special/gnome-copied-files",
+                          &glib::Bytes::from(gnome_copy.into_bytes()),
+                      ),
+                  ];
+                  let provider = gdk::ContentProvider::new_union(&providers);
+                  clipboard
+                      .set_content(Some(&provider))
+                      .map_err(|error| anyhow::anyhow!(error.to_string()))?;
+              }
+              Ok(())
+          }
+
+          """
+          if helper_anchor not in page:
+              raise SystemExit("Could not locate capture notification helpers")
+          if "async fn copy_capture_to_clipboard(" not in page:
+              page = page.replace(helper_anchor, helper + helper_anchor, 1)
+
+          saved_marker = """                    let is_photo = matches!(mode, Mode::Photo { .. });
+                    *last.borrow_mut() = Some((path.clone(), is_photo));"""
+          saved_replacement = """                    let is_photo = matches!(mode, Mode::Photo { .. });
+                    if let Err(error) = copy_capture_to_clipboard(&parent, &path, is_photo).await {
+                        tracing::warn!(%error, "Could not copy completed capture to clipboard");
+                        status.set_text(&fl!(
+                            I18N,
+                            "capture-copy-error",
+                            error = error.to_string()
+                        ));
+                    }
+                    *last.borrow_mut() = Some((path.clone(), is_photo));"""
+          if saved_marker not in page:
+              raise SystemExit("Could not locate successful capture completion")
+          page = page.replace(saved_marker, saved_replacement, 1)
+          page_path.write_text(page)
+
+          css_path = Path("lact-gui/src/ember.css")
+          css = css_path.read_text()
+          if ".ember-capture-setting-row {" not in css:
+              css += """
+          .ember-capture-settings-content {
+              min-width: 460px;
+              padding: 14px;
+              color: @ember-text;
+              background: #1b1b1f;
+              border: 1px solid rgba(255,255,255,.08);
+              border-radius: 8px;
+          }
+          .ember-capture-settings-content .ember-section-title {
+              color: @ember-text;
+              font-size: 14px;
+              font-weight: 700;
+              letter-spacing: .45px;
+          }
+          .ember-capture-setting-row {
+              min-height: 56px;
+              padding: 10px 12px;
+              color: @ember-text;
+              background: #29292d;
+              border: 1px solid rgba(255,255,255,.075);
+              border-radius: 6px;
+          }
+          .ember-capture-setting-row label { color: @ember-text; font-size: 13px; }
+          .ember-capture-setting-row dropdown { min-width: 154px; }
+          .ember-capture-setting-row switch { min-width: 48px; min-height: 30px; }
+          """
+          css_path.write_text(css)
+          PY
+          python3 - <<'PY'
+          from pathlib import Path
+
           marker = "## Permissões do Flatpak"
           manifest = Path("flatpak/io.github.HawkofLight.EmberGPU.yml").read_text()
           lines = manifest.splitlines()
