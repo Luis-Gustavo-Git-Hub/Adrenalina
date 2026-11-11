@@ -142,6 +142,18 @@ jobs:
               if path.exists():
                   text = path.read_text(errors="replace")
                   print(f"{relative}: unwrap={text.count('.unwrap(')} expect={text.count('.expect(')}")
+          print("## GameMode application logic context")
+          app_path = root / "lact-gui/src/app.rs"
+          app_lines = app_path.read_text(errors="replace").splitlines()
+          for first, last in ((1120, 1195), (1400, 1455), (1475, 1620)):
+              print(f"--- app.rs:{first}-{last} ---")
+              for number in range(first, min(last, len(app_lines)) + 1):
+                  print(f"{number}: {app_lines[number - 1]}")
+          config_path = root / "lact-gui/src/config.rs"
+          print("--- config.rs GameMode config ---")
+          for number, line in enumerate(config_path.read_text(errors="replace").splitlines(), 1):
+              if "gamemode_preset" in line:
+                  print(f"{number}: {line}")
           print("## GameMode and selected preset flow")
           game_mode_terms = re.compile(r"gamemode|game_mode|game mode|selected[_ ]?preset|preset", re.I)
           printed = 0
