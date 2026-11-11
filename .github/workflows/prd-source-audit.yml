@@ -145,7 +145,7 @@ jobs:
           print("## GameMode application logic context")
           app_path = root / "lact-gui/src/app.rs"
           app_lines = app_path.read_text(errors="replace").splitlines()
-          for first, last in ((1120, 1195), (1400, 1455), (1475, 1620)):
+          for first, last in ((1120, 1195), (1400, 1455), (1475, 1620), (1620, 1900)):
               print(f"--- app.rs:{first}-{last} ---")
               for number in range(first, min(last, len(app_lines)) + 1):
                   print(f"{number}: {app_lines[number - 1]}")
