@@ -44,6 +44,19 @@ jobs:
               path = root / relative
               if path.exists():
                   print(f"{relative}: {len(path.read_text(errors='replace').splitlines())} lines")
+          print("## capture module outlines")
+          declaration = re.compile(r"^(?:pub(?:\\([^)]*\\))?\\s+)?(?:async\\s+)?(?:struct|enum|trait|type|const|static|fn|mod|impl)\\b")
+          for relative in (
+              "lact-gui/src/app/capture/page.rs",
+              "lact-gui/src/app/capture/process.rs",
+              "lact-gui/src/app/capture/toolbar.rs",
+          ):
+              path = root / relative
+              if path.exists():
+                  print(relative)
+                  for number, line in enumerate(path.read_text(errors="replace").splitlines(), 1):
+                      if declaration.match(line):
+                          print(f"{number}: {line.strip()[:200]}")
           print("## game_library.rs top-level outline")
           library_path = root / "lact-gui/src/app/game_library.rs"
           outline = re.compile(r"^(?:pub(?:\([^)]*\))?\s+)?(?:struct|enum|trait|type|const|static|fn|mod|impl)\b")
