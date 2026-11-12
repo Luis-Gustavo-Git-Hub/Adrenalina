@@ -468,8 +468,8 @@ jobs:
           )
           replace_once(
               """            let picture = gtk::Picture::new();
-                          picture.set_content_fit(gtk::ContentFit::Cover);
-                          picture.set_size_request(148, 84);""",
+            picture.set_content_fit(gtk::ContentFit::Cover);
+            picture.set_size_request(148, 84);""",
               """            let picture = gtk::Picture::new();
                           picture.set_content_fit(gtk::ContentFit::Cover);
                           picture.set_size_request(240, 135);
