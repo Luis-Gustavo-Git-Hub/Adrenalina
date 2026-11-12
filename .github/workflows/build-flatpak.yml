@@ -42,6 +42,112 @@ jobs:
           cp "$RUNNER_TEMP/Adrenalina-README.md" README.md
           python3 - <<'PY'
           from pathlib import Path
+          
+          path = Path("lact-gui/src/app/game_details.rs")
+          source = path.read_text()
+          
+          def replace_once(old, new, label):
+              global source
+              count = source.count(old)
+              if count != 1:
+                  raise SystemExit(f"Expected one {label}, found {count}")
+              source = source.replace(old, new, 1)
+          
+          replace_once(
+              """        .map(|monitor| monitor.scale_factor())
+                  .unwrap_or(1);""",
+              """        .map(|monitor| monitor.scale())
+                  .unwrap_or(1.0);""",
+              "monitor scale calculation",
+          )
+          replace_once(
+              """    let (screen_width, screen_height) = output_monitor
+                  .map(|monitor| {
+                      let geometry = monitor.geometry();
+                      (
+                          geometry.width() * monitor_scale,
+                          geometry.height() * monitor_scale,
+                      )
+                  })
+                  .filter(|(width, height)| *width >= 320 && *height >= 320)
+                  .unwrap_or((1920, 1080));""",
+              """    let (screen_width, screen_height) = output_monitor
+                  .and_then(|monitor| {
+                      let geometry = monitor.geometry();
+                      monitor_pixel_dimensions(geometry.width(), geometry.height(), monitor_scale)
+                  })
+                  .filter(|(width, height)| *width >= 320 && *height >= 320)
+                  .unwrap_or((1920, 1080));""",
+              "monitor geometry conversion",
+          )
+          replace_once(
+              """        "Saída do Gamescope: {output_name} · {screen_width} × {screen_height} · escala {monitor_scale}×"
+          """,
+              """        "Saída do Gamescope: {output_name} · {screen_width} × {screen_height} · escala {monitor_scale:.2}×"
+          """,
+              "monitor scale display",
+          )
+          
+          anchor = """fn resolution_mode_id(selected: u32) -> Option<&'static str> {
+              match selected {
+                  0 => Some("fps"),
+                  1 => Some("balanced"),
+                  2 => Some("native"),
+                  3 => Some("quality"),
+                  4 => Some("max"),
+                  5 => Some("custom"),
+                  _ => None,
+              }
+          }
+          """
+          if source.count(anchor) != 1:
+              raise SystemExit("Expected one resolution mode helper")
+          addition = """
+          fn monitor_pixel_dimensions(width: i32, height: i32, scale: f64) -> Option<(i32, i32)> {
+              if width <= 0 || height <= 0 || !scale.is_finite() || scale <= 0.0 {
+                  return None;
+              }
+          
+              let width = (f64::from(width) * scale).round();
+              let height = (f64::from(height) * scale).round();
+              if width > f64::from(i32::MAX) || height > f64::from(i32::MAX) {
+                  return None;
+              }
+          
+              Some((width as i32, height as i32))
+          }
+          
+          #[cfg(test)]
+          mod monitor_pixel_dimension_tests {
+              use super::monitor_pixel_dimensions;
+          
+              #[test]
+              fn fractional_scale_uses_physical_pixels_instead_of_ceiling_scale_factor() {
+                  assert_eq!(
+                      monitor_pixel_dimensions(1536, 864, 5.0 / 3.0),
+                      Some((2560, 1440))
+                  );
+              }
+          
+              #[test]
+              fn integer_scale_is_supported() {
+                  assert_eq!(monitor_pixel_dimensions(1920, 1080, 1.0), Some((1920, 1080)));
+                  assert_eq!(monitor_pixel_dimensions(1280, 720, 2.0), Some((2560, 1440)));
+              }
+          
+              #[test]
+              fn invalid_monitor_geometry_or_scale_is_rejected() {
+                  assert_eq!(monitor_pixel_dimensions(0, 1080, 1.0), None);
+                  assert_eq!(monitor_pixel_dimensions(1920, 1080, f64::NAN), None);
+                  assert_eq!(monitor_pixel_dimensions(1920, 1080, 0.0), None);
+              }
+          }
+          """
+          source=source.replace(anchor,anchor+addition,1)
+          path.write_text(source)
+          PY
+          python3 - <<'PY'
+          from pathlib import Path
           import re
 
           path = Path("lact-gui/src/app.rs")
@@ -55,7 +161,7 @@ jobs:
           )
 
           pattern = re.compile(
-              r"(?P<call>\.set_performance_level\(&gpu_id, level\)\n"
+              r"(?P<call>\.set_performance_level\(&gpu_id, level\))\n"
               r"(?P<chain_indent>[ \t]*)\.await\n"
               r"(?P<match_indent>[ \t]*)\{\n"
               r"(?P<arm_indent>[ \t]*)Ok\(\(\)\) => \{)"
