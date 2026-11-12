@@ -397,6 +397,197 @@ jobs:
           printf '%s\n' 'capture-format-webp = WebP (archivo más pequeño)' >> lact-gui/i18n/es/lact_gui.ftl
           printf '%s\n' 'capture-format-webp = WebP (arquivo menor)' >> lact-gui/i18n/pt-BR/lact_gui.ftl
 
+      - name: Redesign capture page and settings layout
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          page_path = Path("lact-gui/src/app/capture/page.rs")
+          page = page_path.read_text()
+
+          def replace_once(old, new, label):
+              global page
+              count = page.count(old)
+              if count != 1:
+                  raise SystemExit(f"Expected one {label}, found {count}")
+              page = page.replace(old, new, 1)
+
+          replace_once(
+              "    page.append(&shortcuts);",
+              """    let utility_grid = gtk::Grid::new();
+              utility_grid.set_column_spacing(12);
+              utility_grid.set_row_spacing(12);
+              utility_grid.set_column_homogeneous(true);
+              utility_grid.add_css_class("ember-capture-utility-grid");
+              utility_grid.attach(&shortcuts, 0, 0, 1, 1);""",
+              "shortcuts placement",
+          )
+          replace_once(
+              "    page.append(&files);",
+              """    utility_grid.attach(&files, 1, 0, 1, 1);
+              page.append(&utility_grid);""",
+              "files placement",
+          )
+          replace_once(
+              """    let capture_settings = gtk::Box::new(gtk::Orientation::Vertical, 10);
+              capture_settings.append(&videos);
+              capture_settings.append(&photos);""",
+              """    let capture_settings = gtk::Grid::new();
+              capture_settings.set_column_spacing(12);
+              capture_settings.set_row_spacing(12);
+              capture_settings.add_css_class("ember-capture-settings-grid");
+              videos.set_hexpand(true);
+              photos.set_hexpand(true);
+              capture_settings.attach(&videos, 0, 0, 2, 1);
+              capture_settings.attach(&photos, 2, 0, 1, 1);""",
+              "settings grid",
+          )
+          replace_once(
+              """    let status = muted("");
+              status.set_selectable(true);""",
+              """    let status = muted("");
+              status.add_css_class("ember-capture-status");
+              status.set_selectable(true);
+              status.set_max_width_chars(96);""",
+              "capture status style",
+          )
+          replace_once(
+              "                Err(error) => status.set_text(&format!("{error:#}")),",
+              """                Err(error) => {
+                                  let details = format!("{error:#}");
+                                  tracing::warn!(%details, "Capture failed");
+                                  status.set_text(&fl!(I18N, "capture-error-generic"));
+                                  status.set_tooltip_text(Some(&details));
+                              }""",
+              "capture error presentation",
+          )
+          replace_once(
+              "    gallery.set_max_children_per_line(6);",
+              "    gallery.set_max_children_per_line(4);",
+              "gallery column limit",
+          )
+          replace_once(
+              """            let picture = gtk::Picture::new();
+                          picture.set_content_fit(gtk::ContentFit::Cover);
+                          picture.set_size_request(148, 84);""",
+              """            let picture = gtk::Picture::new();
+                          picture.set_content_fit(gtk::ContentFit::Cover);
+                          picture.set_size_request(240, 135);
+                          picture.set_hexpand(true);
+                          picture.set_vexpand(true);
+                          let preview = gtk::Overlay::new();
+                          preview.add_css_class("ember-capture-preview");
+                          preview.set_size_request(240, 135);
+                          preview.set_child(Some(&picture));
+                          if !capture.photo {
+                              let video_icon = gtk::Image::from_icon_name("video-x-generic-symbolic");
+                              video_icon.set_pixel_size(34);
+                              video_icon.set_halign(gtk::Align::Center);
+                              video_icon.set_valign(gtk::Align::Center);
+                              video_icon.add_css_class("ember-capture-video-icon");
+                              preview.add_overlay(&video_icon);
+                          }""",
+              "capture preview creation",
+          )
+          replace_once(
+              "            content.append(&picture);",
+              "            content.append(&preview);",
+              "capture preview placement",
+          )
+          page_path.write_text(page)
+
+          css_path = Path("lact-gui/src/ember.css")
+          css = css_path.read_text()
+          if "/* ember-capture-page-v2 */" not in css:
+              css += """
+          /* ember-capture-page-v2 */
+          .ember-capture-settings-grid,
+          .ember-capture-utility-grid { min-width: 0; }
+          .ember-capture-settings-grid > .ember-gaming-panel,
+          .ember-capture-utility-grid > .ember-gaming-panel {
+              min-width: 0;
+              padding: 14px;
+              border-radius: 8px;
+          }
+          .ember-capture-settings-grid .ember-section-title,
+          .ember-capture-utility-grid .ember-section-title {
+              color: @ember-text;
+              font-size: 14px;
+              font-weight: 700;
+              letter-spacing: .35px;
+          }
+          .ember-capture-setting-row {
+              min-height: 44px;
+              padding: 6px 9px;
+              color: @ember-text;
+              background: #29292d;
+              border: 1px solid rgba(255,255,255,.07);
+              border-radius: 6px;
+          }
+          .ember-capture-setting-row label { color: @ember-text; font-size: 13px; }
+          .ember-capture-setting-row dropdown { min-width: 132px; }
+          .ember-capture-setting-row switch { min-width: 46px; min-height: 28px; }
+          .ember-capture-settings-expander {
+              padding: 8px 12px;
+              color: @ember-text;
+              background: rgba(36,36,38,.72);
+              border: 1px solid rgba(255,255,255,.07);
+              border-radius: 8px;
+          }
+          .ember-capture-settings-expander > label {
+              font-size: 13px;
+              font-weight: 700;
+              letter-spacing: .35px;
+          }
+          .ember-capture-status {
+              min-width: 0;
+              padding: 8px 10px;
+              background: rgba(255,255,255,.035);
+              border-radius: 6px;
+              font-size: 12px;
+          }
+          .ember-capture-preview {
+              background: #17171a;
+              border: 1px solid rgba(255,255,255,.08);
+              border-radius: 7px;
+          }
+          .ember-capture-video-icon {
+              padding: 12px;
+              color: #ff5962;
+              background: rgba(20,20,23,.82);
+              border-radius: 999px;
+          }
+          .ember-capture-gallery-item {
+              min-width: 220px;
+              padding: 8px;
+              color: @ember-text;
+              background: #242426;
+              border: 1px solid rgba(255,255,255,.07);
+              border-radius: 8px;
+          }
+          .ember-capture-gallery-item:hover {
+              background: #2c2c30;
+              border-color: rgba(237,28,36,.35);
+          }
+          .ember-capture-gallery-item label {
+              font-size: 12px;
+              font-weight: 600;
+          }
+          """
+          css_path.write_text(css)
+
+          for locale, message in (
+              ("en", "Capture failed. Select this message to inspect the error details."),
+              ("es", "La captura falló. Selecciona este mensaje para ver los detalles del error."),
+              ("pt-BR", "A captura falhou. Selecione esta mensagem para ver os detalhes do erro."),
+          ):
+              path = Path(f"lact-gui/i18n/{locale}/lact_gui.ftl")
+              content = path.read_text()
+              key = "capture-error-generic = "
+              if key not in content:
+                  path.write_text(content.rstrip() + "\n\n" + key + message + "\n")
+          PY
+
       - name: Package complete source and build overlays
         run: zip -qr Adrenalina-source.zip . -x './.git/*' './target/*' './.flatpak-builder/*' './Adrenalina-source.zip'
 
