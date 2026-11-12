@@ -452,7 +452,7 @@ jobs:
               "capture status style",
           )
           replace_once(
-              "                Err(error) => status.set_text(&format!("{error:#}")),",
+              '                Err(error) => status.set_text(&format!("{error:#}")),',
               """                Err(error) => {
                                   let details = format!("{error:#}");
                                   tracing::warn!(%details, "Capture failed");
