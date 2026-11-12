@@ -164,7 +164,7 @@ jobs:
               r"(?P<call>\.set_performance_level\(&gpu_id, level\))\n"
               r"(?P<chain_indent>[ \t]*)\.await\n"
               r"(?P<match_indent>[ \t]*)\{\n"
-              r"(?P<arm_indent>[ \t]*)Ok\(\(\)\) => \{)"
+              r"(?P<arm_indent>[ \t]*)Ok\(\(\)\) => \{"
           )
           matches = list(pattern.finditer(source))
           if len(matches) != 2:
