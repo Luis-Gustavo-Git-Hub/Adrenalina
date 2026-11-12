@@ -467,18 +467,19 @@ jobs:
               "gallery column limit",
           )
           replace_once(
-              """            let picture = gtk::Picture::new();
-            picture.set_content_fit(gtk::ContentFit::Cover);
-            picture.set_size_request(148, 84);""",
-              """            let picture = gtk::Picture::new();
-                          picture.set_content_fit(gtk::ContentFit::Cover);
-                          picture.set_size_request(240, 135);
+              "            picture.set_size_request(148, 84);",
+              """            picture.set_size_request(240, 135);
                           picture.set_hexpand(true);
                           picture.set_vexpand(true);
                           let preview = gtk::Overlay::new();
                           preview.add_css_class("ember-capture-preview");
                           preview.set_size_request(240, 135);
-                          preview.set_child(Some(&picture));
+                          preview.set_child(Some(&picture));""",
+              "capture preview sizing",
+          )
+          replace_once(
+              "            picture.set_paintable(Some(&texture));",
+              """            picture.set_paintable(Some(&texture));
                           if !capture.photo {
                               let video_icon = gtk::Image::from_icon_name("video-x-generic-symbolic");
                               video_icon.set_pixel_size(34);
@@ -487,7 +488,7 @@ jobs:
                               video_icon.add_css_class("ember-capture-video-icon");
                               preview.add_overlay(&video_icon);
                           }""",
-              "capture preview creation",
+              "capture video preview icon",
           )
           replace_once(
               "            content.append(&picture);",
