@@ -577,9 +577,9 @@ jobs:
           css_path.write_text(css)
 
           for locale, message in (
-              ("en", "Capture failed. Select this message to inspect the error details."),
-              ("es", "La captura falló. Selecciona este mensaje para ver los detalles del error."),
-              ("pt-BR", "A captura falhou. Selecione esta mensagem para ver os detalhes do erro."),
+              ("en", "Capture failed. Hover over this message to inspect the error details."),
+              ("es", "La captura falló. Pasa el cursor sobre este mensaje para ver los detalles del error."),
+              ("pt-BR", "A captura falhou. Passe o cursor sobre esta mensagem para ver os detalhes do erro."),
           ):
               path = Path(f"lact-gui/i18n/{locale}/lact_gui.ftl")
               content = path.read_text()
