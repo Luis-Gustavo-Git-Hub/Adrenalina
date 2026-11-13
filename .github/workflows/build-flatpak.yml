@@ -294,7 +294,24 @@ jobs:
               if row_marker not in settings:
                   raise SystemExit("Could not locate capture setting row")
               settings = settings.replace(row_marker, capture_row, 1)
-          settings_path.write_text(settings)
+          menu_old = """    let popover = gtk::Popover::new();
+    popover.set_child(Some(options));"""
+          menu_new = """    let popover = gtk::Popover::new();
+    popover.add_css_class("ember-capture-settings-popover");
+    let settings_scroll = gtk::ScrolledWindow::builder()
+        .min_content_width(420)
+        .max_content_width(500)
+        .max_content_height(560)
+        .hscrollbar_policy(gtk::PolicyType::Never)
+        .vscrollbar_policy(gtk::PolicyType::Automatic)
+        .child(options)
+        .build();
+    popover.set_child(Some(&settings_scroll));"""
+          if "ember-capture-settings-popover" not in settings:
+              if settings.count(menu_old) != 1:
+                  raise SystemExit("Could not locate quick capture settings popover")
+              settings = settings.replace(menu_old, menu_new, 1)
+              settings_path.write_text(settings)
 
           page_path = Path("lact-gui/src/app/capture/page.rs")
           page = page_path.read_text()
@@ -413,6 +430,76 @@ jobs:
           .ember-capture-setting-row label { color: @ember-text; font-size: 13px; }
           .ember-capture-setting-row dropdown { min-width: 154px; }
           .ember-capture-setting-row switch { min-width: 48px; min-height: 30px; }
+          """
+          if "popover.ember-capture-settings-popover contents" not in css:
+              css += """
+          popover.ember-capture-settings-popover {
+              background: transparent;
+              border: 0;
+              box-shadow: none;
+          }
+          popover.ember-capture-settings-popover contents {
+              padding: 0;
+              color: @ember-text;
+              background: linear-gradient(145deg, #30262b, #1b1a1e);
+              border: 1px solid rgba(255, 82, 92, .28);
+              border-radius: 14px;
+              box-shadow: 0 14px 36px rgba(0, 0, 0, .48),
+                  inset 0 1px rgba(255, 255, 255, .045);
+          }
+          .ember-capture-settings-popover scrolledwindow,
+          .ember-capture-settings-popover viewport {
+              background: transparent;
+              border: 0;
+          }
+          .ember-capture-settings-content {
+              min-width: 420px;
+              padding: 14px;
+              color: @ember-text;
+              background: transparent;
+              border: 0;
+              border-radius: 12px;
+          }
+          .ember-capture-settings-content .ember-section-title {
+              color: @ember-text;
+              font-size: 14px;
+              font-weight: 750;
+              letter-spacing: .35px;
+          }
+          .ember-capture-settings-content .ember-muted {
+              color: #bcb5bb;
+              font-size: 12px;
+          }
+          .ember-capture-setting-row {
+              min-height: 48px;
+              padding: 7px 10px;
+              color: @ember-text;
+              background: rgba(45, 42, 47, .95);
+              border: 1px solid rgba(255, 255, 255, .09);
+              border-radius: 9px;
+          }
+          .ember-capture-setting-row:hover {
+              background: #343036;
+              border-color: rgba(255, 82, 92, .20);
+          }
+          .ember-capture-setting-row label {
+              color: @ember-text;
+              font-size: 13px;
+          }
+          .ember-capture-setting-row dropdown { min-width: 136px; }
+          .ember-capture-setting-row dropdown > button {
+              min-height: 36px;
+              padding: 4px 10px;
+              color: @ember-text;
+              background: #242226;
+              border: 1px solid rgba(255, 255, 255, .09);
+              border-radius: 7px;
+              box-shadow: none;
+          }
+          .ember-capture-setting-row switch {
+              min-width: 46px;
+              min-height: 28px;
+          }
           """
           css_path.write_text(css)
           PY
