@@ -244,6 +244,18 @@ jobs:
               "pub(super) ",
               scanning,
           )
+          if scanning.count("super::mangohud_setup::") != 3:
+              raise SystemExit("Expected 3 GameMode module references in scanning.rs")
+          if scanning.count("super::steam_shortcuts::") != 1:
+              raise SystemExit("Expected one Steam shortcut parser reference in scanning.rs")
+          scanning = scanning.replace(
+              "super::mangohud_setup::",
+              "super::super::mangohud_setup::",
+          )
+          scanning = scanning.replace(
+              "super::steam_shortcuts::",
+              "super::super::steam_shortcuts::",
+          )
           module_dir = source.parent / "game_library"
           module_dir.mkdir(parents=True, exist_ok=True)
           (module_dir / "scanning.rs").write_text("use super::*;\n\n" + scanning + "\n")
@@ -336,11 +348,11 @@ jobs:
                   let providers = [
                       gdk::ContentProvider::for_bytes(
                           "text/uri-list",
-                          &glib::Bytes::from(uri_list.into_bytes()),
+                          &glib::Bytes::from_owned(uri_list.into_bytes()),
                       ),
                       gdk::ContentProvider::for_bytes(
                           "x-special/gnome-copied-files",
-                          &glib::Bytes::from(gnome_copy.into_bytes()),
+                          &glib::Bytes::from_owned(gnome_copy.into_bytes()),
                       ),
                   ];
                   let provider = gdk::ContentProvider::new_union(&providers);
