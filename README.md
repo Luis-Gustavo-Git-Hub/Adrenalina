@@ -14,7 +14,9 @@ Os artefatos de cada execução ficam disponíveis por 14 dias. Se a instalaçã
 
 ## Código-fonte
 
-O artefato **Adrenalina-source** contém um ZIP do código extraído e dos overlays usados naquela execução. Ele permite revisar exatamente o estado que foi compilado. O arquivo `adrenalina-source.tar.gz` no repositório é a fonte usada pelo workflow; overlays adicionais ficam em `.github/patches`.
+O código-fonte está organizado diretamente na raiz do repositório, junto com os manifests, scripts, documentação e componentes usados pelo aplicativo. O workflow compila essa árvore e também publica um ZIP do mesmo código como artefato **Adrenalina-source**.
+
+Capturas locais de hardware em `tests/snapshots` foram omitidas por conterem dados específicos de dispositivos; os testes do app continuam no repositório.
 
 ## Compilação
 
