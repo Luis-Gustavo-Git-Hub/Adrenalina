@@ -1,0 +1,424 @@
+/* Adrenalina visual theme; original LACT license remains MIT. */
+@define-color ember-chrome #141416;
+@define-color ember-surface #1b1c1f;
+@define-color ember-card #242426;
+@define-color ember-accent #ed1c24;
+@define-color ember-text #f2f2f2;
+@define-color ember-muted-text #96969a;
+window, .background { background: @ember-surface; color: @ember-text; }
+scrolledwindow scrollbar { opacity: 0; transition: opacity 140ms ease; }
+scrolledwindow:hover scrollbar, scrolledwindow scrollbar:focus-within { opacity: 1; }
+headerbar, .ember-topbar, .ember-navigation { background: #141416; }
+headerbar { min-height: 46px; padding: 0 9px; background: linear-gradient(to bottom, #1b1c1f, #141416); border-bottom: 1px solid rgba(255,255,255,.07); box-shadow: 0 3px 12px rgba(0,0,0,.22); }
+.ember-topbar { border-bottom: 1px solid rgba(255,255,255,.07); }
+.app-mark-image { min-width: 30px; min-height: 30px; }
+.ember-brand { color: #f2f2f2; font-size: 12px; font-weight: 800; letter-spacing: .8px; }
+.ember-header-button { min-width: 34px; min-height: 34px; padding: 0; color: #a7a8ad; background: transparent; border: 1px solid transparent; border-radius: 8px; box-shadow: none; }
+.ember-header-button:hover { color: #fff; background: #25262a; border-color: rgba(255,255,255,.07); }
+.ember-header-button:active { color: #fff; background: rgba(237,28,36,.16); }
+.ember-module-icon { min-width: 21px; min-height: 21px; }
+popover.ember-app-popover { background: transparent; border: 0; box-shadow: none; }
+popover.ember-app-popover contents { padding: 0; color: #f1edef; background: linear-gradient(145deg, rgba(43,34,39,.98), rgba(27,27,31,.98)); border: 1px solid rgba(255,82,92,.32); border-radius: 12px; box-shadow: 0 14px 36px rgba(0,0,0,.46), inset 0 1px rgba(255,255,255,.045); }
+.ember-app-menu { min-width: 284px; padding: 8px; }
+.ember-app-menu-title { margin: 3px 9px 7px; color: #f6f1f2; font-size: 10px; font-weight: 800; letter-spacing: 1.1px; }
+.ember-app-menu-section-title { margin: 8px 10px 3px; color: #e65360; font-size: 9px; font-weight: 800; letter-spacing: .9px; }
+.ember-app-menu-item { min-height: 38px; padding: 0 10px; color: #e9e5e7; background: transparent; border: 0; border-radius: 7px; box-shadow: none; font-size: 12px; }
+.ember-app-menu-item:hover { color: #fff; background: linear-gradient(90deg, rgba(237,28,36,.19), rgba(255,255,255,.045)); }
+.ember-app-menu-item:active { color: #fff; background: rgba(237,28,36,.26); }
+.ember-app-menu-shortcut { margin-left: 12px; color: #9d9297; font-size: 10px; }
+.ember-app-popover separator { min-height: 1px; margin: 6px 2px; background: rgba(255,255,255,.08); }
+.ember-tabs { padding: 0 14px; min-height: 44px; }
+.ember-game-apply-button { min-width: 0; min-height: 28px; margin: 4px 0; padding: 2px 10px; border-radius: 4px; font-size: 11px; font-weight: 700; }
+.ember-primary-tab { min-width: 84px; min-height: 39px; margin: 3px 2px 0; padding: 0 15px; border: 1px solid transparent; border-radius: 6px 6px 0 0; border-bottom: 2px solid transparent; background: transparent; color: #98989a; font-size: 12px; font-weight: 600; box-shadow: none; transition: background 150ms ease, color 150ms ease; }
+.ember-primary-tab:hover { background: #202125; color: #f2f2f2; }
+.ember-primary-tab:checked { background: linear-gradient(to bottom, rgba(237,28,36,.12), rgba(237,28,36,.025)); color: #f2f2f2; border-color: rgba(255,255,255,.035); border-bottom-color: #ed1c24; }
+.ember-primary-tab:checked image { color: #ed1c24; }
+.ember-subtabs { padding: 3px 17px 5px; border-top: 1px solid rgba(255,255,255,.035); }
+.ember-secondary-tab { margin-right: 3px; padding: 5px 11px; border: 0; border-radius: 0; border-bottom: 2px solid transparent; background: transparent; color: #9a9a9a; font-size: 11px; box-shadow: none; }
+.ember-secondary-tab:hover { background: #252528; color: #f2f2f2; }
+.ember-secondary-tab:checked { background: transparent; color: #fff; border-bottom-color: #ed1c24; }
+.ember-section-title { color: #e8e8e8; font-size: 12px; font-weight: 700; letter-spacing: .7px; }
+.ember-muted { color: #96969a; font-size: 11px; }
+.ember-frosted-red-page, .ember-home-page, .ember-glass-blue-page, .ember-overclock-page { background: linear-gradient(118deg, #191c21 0%, #2b1c23 17%, #40232c 34%, #492832 50%, #40232c 66%, #2b1c23 83%, #191c21 100%); }
+.ember-frosted-red-page > scrolledwindow, .ember-frosted-red-page viewport, .ember-frosted-red-page .ember-dashboard, .ember-frosted-red-page .ember-dashboard-scroll, .ember-frosted-red-page .ember-dashboard-scroll viewport, .ember-frosted-red-page .ember-gaming, .ember-frosted-red-page .ember-game-library, .ember-frosted-red-page .ember-tuning { background: transparent; }
+.ember-home-page > scrolledwindow, .ember-home-page viewport, .ember-glass-blue-page > scrolledwindow, .ember-glass-blue-page viewport, .ember-overclock-page > scrolledwindow, .ember-overclock-page viewport { background: transparent; }
+.ember-home-page .ember-dashboard, .ember-home-page .ember-dashboard-scroll, .ember-home-page .ember-dashboard-scroll viewport, .ember-glass-blue-page .ember-gaming, .ember-glass-blue-page .ember-game-library, .ember-overclock-page .ember-tuning { background: transparent; }
+.ember-metrics-page { background: transparent; }
+.ember-metrics-page { min-width: 0; }
+.ember-metrics-section { min-width: 0; margin: 0; padding: 0; background: linear-gradient(145deg, rgba(43,43,48,.94), rgba(31,31,35,.90)); border: 1px solid rgba(255,255,255,.10); border-radius: 8px; box-shadow: 0 8px 24px rgba(7,6,10,.20), inset 0 1px rgba(255,255,255,.04); }
+.ember-metrics-section > box { min-width: 0; }
+.ember-metrics-section .ember-section-title { padding-bottom: 4px; border-bottom: 1px solid rgba(255,255,255,.08); }
+.ember-metrics-status { padding: 8px 10px; color: #d0c5c7; background: rgba(38,31,35,.78); border: 1px solid rgba(255,255,255,.08); border-radius: 7px; font-size: 11px; }
+.ember-metric-card { min-width: 0; background: rgba(25,25,28,.78); border: 1px solid rgba(255,255,255,.08); border-radius: 6px; box-shadow: none; }
+.ember-metric-title { color: #d8d5d7; font-size: 11px; font-weight: 600; }
+.ember-metric-value { color: #f2f2f2; font-size: 15px; font-weight: 700; font-feature-settings: "tnum"; }
+.ember-metrics-help { min-width: 20px; min-height: 20px; padding: 0; color: #aaa6a8; background: transparent; border: 0; border-radius: 0; box-shadow: none; font-size: 13px; font-weight: 700; }
+.ember-metrics-help:hover { color: #ff4051; background: transparent; border: 0; }
+.ember-metrics-help:focus-visible { outline: none; }
+.ember-metrics-popover { min-width: 250px; background: transparent; border: 0; box-shadow: none; }
+.ember-metrics-popover contents { padding: 0; background: linear-gradient(145deg, #29282d, #202024); border: 1px solid rgba(255,255,255,.13); border-radius: 8px; box-shadow: 0 10px 28px rgba(0,0,0,.38); }
+.ember-metrics-popover-content { padding: 12px; }
+.ember-metrics-help-title { color: #f2f2f2; font-weight: 700; }
+.ember-overclock-page .ember-tuning-section, .ember-overclock-page .ember-tuning-stat, .ember-overclock-page .oc-page-section { background: linear-gradient(145deg, rgba(43,43,48,.91), rgba(31,31,35,.84)); border: 1px solid rgba(255,255,255,.10); border-radius: 8px; box-shadow: 0 8px 24px rgba(7,6,10,.20), inset 0 1px rgba(255,255,255,.04); }
+.ember-overclock-page .ember-tuning-section > title { color: #f3edef; }
+.ember-overclock-page .ember-tuning-stat { border-color: rgba(255,255,255,.08); }
+.ember-overclock-page .ember-tuning { padding: 4px 10px; }
+.ember-overclock-page .ember-mode-tab { min-height: 30px; padding-top: 3px; padding-bottom: 3px; color: #c3c0c2; background: rgba(34,34,39,.78); border-color: rgba(255,255,255,.10); border-radius: 5px; }
+.ember-overclock-page .ember-mode-tab:hover { color: #fff; background: rgba(64,43,49,.88); }
+.ember-overclock-page .ember-mode-tab:checked { color: #fff; background: linear-gradient(110deg, #c90820, #ed1c36); border-color: #ff4051; }
+.ember-overclock-page .ember-tuning-stat { min-height: 38px; padding: 5px 8px; border-radius: 6px; }
+.ember-overclock-page .ember-tuning-section { padding: 0 6px 5px; }
+.ember-overclock-page .ember-tuning-section > title { padding: 5px 7px; }
+.ember-overclock-page .thermals-page .page-section { margin: 0; }
+.ember-overclock-page .thermals-page .page-section-children-box { margin: 4px; }
+.ember-overclock-page .adjustment-list > row.adjustment-row { padding-top: 2px; padding-bottom: 2px; }
+.ember-overclock-page .adjustment-row scale { padding-top: 4px; padding-bottom: 4px; }
+.ember-overclock-page .ember-tuning-section .adjustment-list { background: transparent; }
+.ember-overclock-page .ember-tuning-section .adjustment-list > row { background: rgba(41,40,45,.78); border-color: rgba(255,255,255,.06); }
+.ember-overclock-page .fan-control-section > .page-section-content { padding: 7px; }
+.ember-overclock-page .fan-control-section > .page-section-content.card { background: rgba(31,31,35,.96); border: 1px solid rgba(255,255,255,.09); border-radius: 6px; box-shadow: none; outline: none; }
+.ember-overclock-page .fan-control-section .page-section-children-box { margin: 0; }
+.ember-overclock-page .fan-mode-selector > button { min-height: 32px; padding: 4px 10px; color: #c8c5c6; background-color: #29292d; background-image: none; border: 1px solid rgba(255,255,255,.09); box-shadow: none; }
+.ember-overclock-page .fan-mode-selector > button:hover { color: #fff; background-color: #373034; background-image: none; }
+.ember-overclock-page .fan-mode-selector > button:checked { color: #fff; background-color: #c90820; background-image: linear-gradient(110deg, #c90820, #ed1c36); border-color: #ff4051; box-shadow: inset 0 1px rgba(255,255,255,.12); }
+.ember-overclock-page .fan-curve-frame { min-width: 0; }
+.ember-frosted-red-page .page-section { min-width: 0; background: transparent; border: 0; border-radius: 0; box-shadow: none; }
+.ember-frosted-red-page .page-section-content.card { background: linear-gradient(145deg, rgba(43,43,48,.94), rgba(31,31,35,.90)); border: 1px solid rgba(255,255,255,.10); border-radius: 8px; box-shadow: 0 8px 24px rgba(7,6,10,.20), inset 0 1px rgba(255,255,255,.04); }
+.ember-frosted-red-page .page-section-children-box { min-width: 0; }
+.ember-frosted-red-page .page-section-content flowbox { background: transparent; }
+.ember-frosted-red-page .page-section-content flowbox > child { min-width: 0; padding: 6px; background: rgba(25,25,28,.66); border: 1px solid rgba(255,255,255,.07); border-radius: 6px; }
+.ember-frosted-red-page .page-section-content label { color: #efedef; }
+.ember-frosted-red-page .page-section-content label.dim-label { color: #99969a; }
+.ember-frosted-red-page .page-section-content button { border-radius: 6px; }
+.ember-frosted-red-page .page-section-content.card, .ember-frosted-red-page .page-section-content .card { color: #efedef; background: linear-gradient(145deg, rgba(43,43,48,.96), rgba(31,31,35,.94)); border-color: rgba(255,255,255,.10); }
+.ember-frosted-red-page .page-section-content flowbox > child > inforow { min-width: 0; padding: 5px; background: rgba(25,25,28,.72); border-radius: 5px; }
+.ember-frosted-red-page .page-section-content flowbox > child > inforow label { color: #efedef; }
+.ember-frosted-red-page .page-section-content flowbox > child > inforow label.dim-label { color: #a09b9e; }
+.ember-frosted-red-page .page-section-content flowbox > child > inforow button { color: #aaa6a8; background: transparent; border: 0; box-shadow: none; }
+.ember-frosted-red-page .page-section-content flowbox > child > inforow button:hover { color: #ff4051; background: rgba(237,28,36,.10); }
+.ember-glass-blue-page .ember-game-overview { margin: 10px 0 18px; border: 0; }
+.ember-glass-blue-page .ember-game-overview-tile { min-height: 72px; background: linear-gradient(145deg, rgba(43,43,48,.94), rgba(31,31,35,.90)); border: 1px solid rgba(255,255,255,.10); border-radius: 8px; }
+.ember-glass-blue-page .ember-game-settings-heading { margin: 2px 0 5px; color: #c2bec0; font-size: 11px; font-weight: 700; letter-spacing: .65px; }
+.ember-glass-blue-page .ember-game-setting-row { min-height: 54px; padding: 9px 12px; background: linear-gradient(145deg, rgba(43,43,48,.94), rgba(31,31,35,.90)); border: 1px solid rgba(255,255,255,.10); border-radius: 8px; box-shadow: 0 5px 16px rgba(7,6,10,.16), inset 0 1px rgba(255,255,255,.04); }
+.ember-glass-blue-page .ember-game-setting-row:hover { background: linear-gradient(145deg, rgba(54,52,58,.97), rgba(35,33,38,.94)); }
+.ember-glass-blue-page .ember-mangohud-options { margin-top: -4px; padding: 9px 12px 9px 34px; background: rgba(31,31,35,.91); border: 1px solid rgba(255,255,255,.10); border-radius: 0 0 8px 8px; }
+.ember-glass-blue-page .ember-game-settings-panel { min-width: 0; padding: 15px; background: linear-gradient(145deg, rgba(43,43,48,.91), rgba(31,31,35,.84)); border: 1px solid rgba(255,255,255,.10); border-radius: 8px; box-shadow: 0 8px 24px rgba(7,6,10,.20), inset 0 1px rgba(255,255,255,.04); }
+.ember-glass-blue-page .ember-game-settings-panel > box.ember-game-setting-row { min-height: 62px; padding: 10px 14px; border-radius: 9px; }
+.ember-glass-blue-page .ember-game-settings-panel > box.ember-game-setting-row + box.ember-game-setting-row { margin-top: 1px; }
+.ember-glass-blue-page .ember-game-settings-panel dropdown, .ember-glass-blue-page .ember-game-settings-panel button { min-height: 36px; }
+.ember-glass-blue-page .ember-game-settings-panel button { border-radius: 7px; }
+.ember-glass-blue-page .ember-game-setting-title { color: #eeeef0; font-size: 12px; font-weight: 600; }
+.ember-glass-blue-page .ember-game-settings-grid { min-width: 0; }
+.ember-glass-blue-page .ember-game-settings-panel > .ember-game-settings-heading { margin: 2px 0 5px; }
+.ember-glass-blue-page .ember-game-overview-tile label { color: #99969a; }
+.ember-glass-blue-page .ember-game-overview-tile label:last-child { color: #f2f2f2; font-size: 15px; font-weight: 700; }
+.ember-overclock-page .ember-tuning-section:focus-visible { outline-color: #ed1c24; }
+.home-live-label { color: #ed1c24; font-size: 10px; font-weight: 700; letter-spacing: .8px; }
+.home-panel, .home-telemetry-card, .home-profile-button, .ember-game-card { background: linear-gradient(145deg, rgba(43,43,48,.91), rgba(31,31,35,.84)); border: 1px solid rgba(255,255,255,.10); border-radius: 8px; box-shadow: 0 8px 24px rgba(7,6,10,.20), inset 0 1px rgba(255,255,255,.04); }
+.home-panel { min-width: 0; min-height: 190px; padding: 15px; }
+.home-panel:hover, .home-telemetry-card:hover, .ember-game-card:hover { background: linear-gradient(145deg, rgba(54,52,58,.95), rgba(35,33,38,.9)); }
+.home-card-title { color: #d8d8da; font-size: 10px; font-weight: 700; letter-spacing: .6px; }
+.home-eyebrow, .home-telemetry-name, .home-footer-key { color: #929296; font-size: 10px; font-weight: 700; letter-spacing: .65px; }
+.home-connection { color: #f2f2f2; background: #393136; border: 1px solid rgba(237,28,36,.3); border-radius: 3px; padding: 6px 8px; font-size: 10px; font-weight: 700; letter-spacing: .4px; }
+.home-connection.disconnected { color: #b2b2b5; background: #303033; border-color: rgba(255,255,255,.08); }
+.home-connection.limited { color: #ffd7a0; background: #382a1c; border-color: rgba(255,186,92,.42); }
+.daemon-limited-notice { margin: 4px 0 10px; padding: 12px 14px; color: #f2f2f2; background: linear-gradient(110deg, rgba(92,48,27,.78), rgba(44,35,35,.94)); border: 1px solid rgba(255,174,89,.34); border-radius: 8px; }
+.daemon-limited-title { color: #ffd7a0; font-weight: 700; }
+.daemon-install-command { padding: 7px 10px; color: #f2f2f2; background: rgba(12,12,14,.42); border: 1px solid rgba(255,255,255,.1); border-radius: 5px; font-family: monospace; }
+.home-featured-metric { min-width: 0; }
+.home-featured-value { color: #f2f2f2; font-size: 25px; font-weight: 700; font-feature-settings: "tnum"; }
+.home-fps-row { min-height: 88px; padding: 12px; background: linear-gradient(110deg, #3a1e24, #29272a 68%); border: 1px solid rgba(237,28,36,.18); border-radius: 4px; }
+.home-fps-value { color: #fff; font-size: 42px; font-weight: 800; font-feature-settings: "tnum"; }
+.home-fps-game { color: #f2f2f2; font-size: 15px; font-weight: 700; }
+.home-fps-summary { color: #c4c1c2; font-size: 11px; }
+.home-version { color: #f2f2f2; font-size: 25px; font-weight: 700; font-feature-settings: "tnum"; }
+.home-device-meta { color: #9b9ba0; font-size: 10px; }
+.home-device-section { margin-top: 5px; padding-top: 7px; color: #ed5960; border-top: 1px solid rgba(255,255,255,.08); font-size: 9px; font-weight: 700; letter-spacing: .7px; }
+.home-device-value { color: #f2f2f2; font-size: 12px; font-weight: 600; }
+.home-session-list { background: #202023; border: 1px solid rgba(255,255,255,.055); border-radius: 4px; }
+.home-session-row { min-width: 0; padding: 7px 8px; border-bottom: 1px solid rgba(255,255,255,.055); }
+.home-session-row:last-child { border-bottom: 0; }
+.home-session-name { color: #c7c7ca; font-size: 10px; }
+.home-session-fps { color: #f2f2f2; font-size: 10px; font-weight: 700; font-feature-settings: "tnum"; }
+.home-game-button { min-width: 0; padding: 4px; background: transparent; border: 1px solid transparent; border-radius: 5px; box-shadow: none; }
+.home-game-button:hover { background: #30343b; border-color: rgba(111, 163, 245, .5); }
+.home-game-button:focus-visible { outline: 2px solid #6fa3f5; outline-offset: 1px; }
+.home-game-button overlay { min-width: 92px; border-radius: 5px; background: #292d35; }
+.home-game-button picture { border-radius: 5px; }
+.home-game-title { color: #eeeef0; font-size: 10px; font-weight: 600; }
+.home-game-store { color: #93949a; font-size: 9px; font-weight: 700; letter-spacing: .5px; }
+.home-usage-bar { margin: 0; }
+.home-usage-bar trough { min-height: 4px; border-radius: 2px; background: #444447; }
+.home-usage-bar progress { border-radius: 2px; background: #ed1c24; }
+.home-telemetry-card { min-width: 0; min-height: 62px; padding: 11px 12px; }
+.home-telemetry-icon { color: #ed1c24; -gtk-icon-size: 14px; }
+.home-metric-value { color: #f2f2f2; font-size: 17px; font-weight: 700; font-feature-settings: "tnum"; }
+.ember-game-library { padding: 6px 0 14px; }
+.ember-library-filters { margin: 3px 0 5px; }
+.ember-library-filters searchentry { min-height: 38px; border-radius: 8px; }
+.ember-library-source-filter { min-width: 145px; }
+.ember-game-card { min-width: 144px; padding: 0; background: transparent; border: 0; border-radius: 0; }
+.ember-game-card:hover { background: transparent; }
+.ember-game-card picture { border-radius: 4px; background: #303034; }
+.ember-game-placeholder { border-radius: 4px; background: #303034; }
+.ember-game-placeholder { color: #ed1c24; }
+.ember-game-source-badge { min-width: 42px; padding: 2px 6px; color: #a9a9ad; font-size: 9px; font-weight: 700; letter-spacing: .5px; background: rgba(255,255,255,.045); border-radius: 999px; }
+.home-profile-button { min-width: 0; min-height: 43px; padding: 8px 12px; }
+.home-profile-button:hover { background: linear-gradient(145deg, rgba(54,52,58,.95), rgba(35,33,38,.9)); }
+.home-profile-button:checked { background: #3b2529; border-color: #ed1c24; border-left-width: 3px; }
+.home-profile-name { color: #f2f2f2; font-size: 12px; font-weight: 700; }
+.home-profile-description { color: #99999c; font-size: 10px; }
+.home-profile-button:checked .home-profile-description { color: #d8aaaf; }
+.home-footer { padding: 7px 0 0; border-top: 1px solid rgba(255,255,255,.07); color: #77777b; font-size: 9px; letter-spacing: .35px; }
+.home-footer-value { color: #bcbcbf; font-size: 10px; }
+.ember-card, .ember-chart-card, .ember-status-card, .ember-mode-card, .ember-tuning-section, .ember-gaming-panel, .ember-metrics-sidebar, .oc-page-section, .page-section { background: #242426; border: 1px solid rgba(255,255,255,.055); border-radius: 3px; box-shadow: none; }
+.ember-card { min-width: 165px; min-height: 88px; padding: 13px; }
+.ember-card:hover, .ember-profile-card:hover, .ember-chart-card:hover { background: #2a2a2d; }
+.ember-card-icon { color: #ed1c24; }
+.ember-card-value { color: #f2f2f2; font-size: 22px; font-weight: 700; font-feature-settings: "tnum"; }
+.ember-profile-card { min-width: 165px; min-height: 58px; padding: 12px; background: #242426; border: 1px solid rgba(255,255,255,.055); border-radius: 3px; box-shadow: none; }
+.ember-profile-card:checked { background: #bc0d21; border: 1px solid #ed1c24; }
+.ember-profile-card:checked .ember-muted { color: #f2d6d8; }
+.ember-profile-name { font-size: 13px; font-weight: 700; }
+.ember-status-card { padding: 14px; }
+.ember-chart-card { padding: 12px; }
+.ember-metrics-sidebar { padding: 12px; }
+.ember-metrics-sidebar checkbutton { padding: 5px 0; }
+.ember-gaming-panel { padding: 16px; }
+.ember-mode-selector { margin-bottom: 2px; }
+.ember-mode-tab { min-width: 0; padding: 5px 7px; color: #a4a4a4; background: #242426; border: 1px solid rgba(255,255,255,.055); border-radius: 3px; box-shadow: none; font-size: 11px; }
+.ember-mode-tab:hover { background: #303034; color: #fff; }
+.ember-mode-tab:checked { color: #fff; background: #bc0d21; border-color: #ed1c24; }
+.ember-mode-card { padding: 16px; }
+.ember-mode-card button { margin-top: 6px; }
+.ember-tuning-stat { min-width: 96px; padding: 5px 7px; background: #242426; border: 1px solid rgba(255,255,255,.055); border-radius: 3px; }
+.ember-tuning-value { color: #f2f2f2; font-size: 15px; font-weight: 700; font-feature-settings: "tnum"; }
+.ember-tuning-summary { padding: 0 2px 4px; }
+.ember-tuning-summary .ember-tuning-stat { padding: 6px 8px; }
+.ember-tuning-summary .ember-tuning-value { font-size: 13px; font-weight: 500; }
+.ember-tuning .ember-tuning-section { min-width: 0; }
+.ember-tuning .ember-tuning-section > box { padding: 2px; }
+.ember-tuning .ember-mode-card { padding: 10px; }
+.ember-tuning .oc-page-section { margin-bottom: 5px; }
+.ember-tuning-section { padding: 2px 9px 9px; }
+.ember-tuning-section > title { padding: 9px; color: #f2f2f2; font-weight: 700; letter-spacing: .6px; }
+.ember-tuning .oc-page-section { min-width: 0; }
+.ember-tuning .thermals-page { margin: 0; }
+.ember-action-bar { min-width: 0; min-height: 0; padding: 0; margin: 0; background: transparent; border: 0; border-radius: 0; }
+.ember-action-button { min-width: 32px; min-height: 28px; padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; box-shadow: none; }
+.ember-action-reset, .ember-action-discard { min-width: 28px; min-height: 28px; padding: 0; }
+.ember-action-bar button.ember-action-reset, .ember-action-bar button.ember-action-discard { color: #b2b2b5; background-color: transparent; background-image: none; border: 0; border-radius: 0; box-shadow: none; }
+.ember-action-bar button.ember-action-reset:hover, .ember-action-bar button.ember-action-discard:hover { color: #fff; background-color: transparent; background-image: none; border: 0; border-radius: 0; box-shadow: none; }
+button.suggested-action.ember-action-apply, button.ember-action-apply { min-height: 30px; padding: 5px 13px; color: #fff; background-color: #ed1c24; background-image: none; border: 1px solid #ed1c24; box-shadow: none; }
+button.suggested-action.ember-action-apply:hover, button.ember-action-apply:hover { color: #fff; background-color: #ff3038; background-image: none; border-color: #ff3038; }
+.ember-action-secondary { color: #b2b2b5; background: #27272a; border: 1px solid rgba(255,255,255,.07); }
+.ember-action-secondary:hover { color: #fff; background: #333337; }
+.ember-outline-button { background: #29292c; border: 1px solid rgba(255,255,255,.1); color: #f2f2f2; }
+.ember-outline-button:hover { background: #353539; }
+button { border-radius: 3px; box-shadow: none; }
+button.suggested-action { background: #ed1c24; border: 1px solid #ed1c24; color: #fff; }
+button.suggested-action:hover { background: #ff3b42; border-color: #ff3b42; }
+button:disabled, switch:disabled { opacity: .45; }
+button:focus-visible, switch:focus-visible, scale:focus-visible, .ember-primary-tab:focus-visible { outline: 2px solid #ed1c24; outline-offset: -2px; }
+switch { min-width: 56px; min-height: 32px; background: #474747; border-radius: 20px; box-shadow: none; }
+switch:checked { background: #ed1c24; }
+switch slider { min-width: 24px; min-height: 24px; margin: 4px; background: #f2f2f2; box-shadow: none; }
+scale trough { background: #434343; border-radius: 4px; min-height: 5px; }
+scale highlight { background: #ed1c24; border-radius: 4px; }
+scale slider { background: #f2f2f2; border: 2px solid #ed1c24; box-shadow: none; }
+.display-adjustments { padding: 8px 4px 2px; border-top: 1px solid rgba(255,255,255,.07); }
+.display-adjustments scale { min-width: 260px; }
+progressbar progress { background: #ed1c24; }
+spinbutton, dropdown, combobox, entry { background: #29292c; border: 1px solid rgba(255,255,255,.1); border-radius: 3px; color: #f2f2f2; }
+dropdown popover.background { padding: 0; background: transparent; border: 0; box-shadow: none; }
+dropdown popover.background > contents { padding: 4px; background: #202126; border: 1px solid rgba(139,166,231,.5); border-radius: 8px; }
+dropdown popover listview { background: transparent; }
+dropdown popover listview row { min-height: 32px; padding: 2px 8px; color: #dedee6; border-radius: 5px; }
+dropdown popover listview row:hover { background: #2c2e39; }
+dropdown popover listview row:selected { background: #343746; color: #c4cbed; }
+
+/* Keep Home and Gaming cards visually aligned with the Tuning modules. */
+.ember-home-page .home-panel,
+.ember-home-page .home-telemetry-card,
+.ember-home-page .home-profile-button,
+.ember-glass-blue-page .ember-game-card {
+    background: linear-gradient(145deg, rgba(43,43,48,.91), rgba(31,31,35,.84));
+    border: 1px solid rgba(255,255,255,.10);
+    border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(7,6,10,.20), inset 0 1px rgba(255,255,255,.04);
+}
+.ember-home-page .home-panel:hover,
+.ember-home-page .home-telemetry-card:hover,
+.ember-glass-blue-page .ember-game-card:hover {
+    background: linear-gradient(145deg, rgba(54,52,58,.95), rgba(35,33,38,.9));
+}
+.ember-home-page .home-profile-button:checked {
+    background: linear-gradient(145deg, #48242c, #322127);
+    border-color: #ed1c36;
+    border-left-width: 3px;
+}
+
+/* Compact game tiles inspired by the library layout in AMD Adrenalin. */
+.ember-game-card { min-width: 144px; padding: 0 5px 8px; }
+.ember-game-open { min-width: 0; background: transparent; border: 0; box-shadow: none; padding: 7px 3px 3px; }
+.ember-game-open:hover { background: transparent; }
+.ember-game-open:focus-visible { outline: 2px solid #ed2336; outline-offset: 2px; }
+.ember-game-card picture { min-width: 126px; min-height: 96px; border-radius: 2px; background: #171719; }
+.ember-game-placeholder { min-width: 126px; min-height: 96px; color: #ed1c24; border-radius: 2px; }
+.ember-game-title { min-width: 0; color: #eeeef0; font-size: 12px; font-weight: 500; }
+.ember-game-stat-heading { color: #96969a; font-size: 10px; }
+.ember-game-total, .ember-game-fps { color: #e7e7e9; font-size: 14px; font-weight: 600; font-feature-settings: "tnum"; }
+.ember-game-stat-unit { color: #858589; font-size: 9px; }
+.ember-game-extra { color: #96969a; font-size: 9px; }
+.ember-game-live { color: #ff5866; font-size: 10px; font-weight: 600; }
+.ember-game-overview { margin: 10px 0 15px; border: 1px solid rgba(255,255,255,.08); border-radius: 4px; }
+.ember-game-overview-tile { min-width: 0; min-height: 76px; padding: 12px; background: #1b1b1d; border-right: 1px solid rgba(255,255,255,.08); }
+.ember-game-overview-tile:last-child { border-right: 0; }
+.ember-game-overview-label { color: #97979a; font-size: 11px; }
+.ember-game-overview-value { color: #ededee; font-size: 16px; font-weight: 500; }
+.ember-game-settings-grid { margin: 10px 0 16px; }
+.ember-game-settings-panel { min-width: 0; padding: 10px; }
+.ember-game-settings-heading { margin: 0 0 5px; color: #a5a5a8; font-size: 13px; font-weight: 600; }
+.ember-game-setting-row { min-width: 0; min-height: 48px; padding: 8px 12px; background: #29292b; border: 1px solid rgba(255,255,255,.055); border-radius: 3px; }
+.ember-game-setting-row:hover { background: #303033; }
+.ember-game-setting-icon { min-width: 22px; color: #ed1c24; }
+.ember-game-setting-badge { min-width: 22px; min-height: 22px; padding: 0 3px; color: #fff; background: #ed1c24; border-radius: 4px; font-size: 8px; font-weight: 800; }
+.ember-resolution-badge { min-width: 82px; padding: 6px 8px; color: #e8e8ea; background: #35363a; border: 1px solid rgba(255,255,255,.08); border-radius: 4px; font-size: 11px; font-weight: 700; font-feature-settings: "tnum"; }
+.ember-resolution-option { min-width: 420px; min-height: 48px; padding: 4px 2px; }
+.ember-resolution-option-title { font-size: 13px; font-weight: 600; }
+.ember-resolution-option-description { font-size: 11px; color: #a4a4aa; }
+.ember-resolution-selected { min-height: 28px; padding: 0 4px; }
+.ember-resolution-selected-label { color: #dedbdd; font-size: 11px; font-weight: 500; }
+.ember-resolution-icon { min-width: 20px; min-height: 20px; }
+.ember-resolution-dropdown > button { min-width: 248px; min-height: 36px; padding: 2px 8px; color: #d9d6d8; background: rgba(38,38,42,.72); border: 1px solid rgba(255,255,255,.07); border-radius: 6px; box-shadow: none; }
+.ember-resolution-dropdown > button:hover { color: #f0edef; background: rgba(51,47,50,.82); border-color: rgba(255,255,255,.12); }
+.ember-glass-blue-page .ember-game-settings-panel dropdown > button { padding: 2px 6px; color: #dedbdd; background: transparent; border-color: transparent; border-radius: 5px; box-shadow: none; }
+.ember-glass-blue-page .ember-game-settings-panel dropdown > button:hover { color: #fff; background: rgba(255,255,255,.035); border-color: transparent; }
+.ember-glass-blue-page .ember-game-settings-panel dropdown:focus > button, .ember-glass-blue-page .ember-game-settings-panel dropdown:focus-visible > button { outline: none; box-shadow: 0 0 0 1px rgba(237,28,36,.24); }
+.ember-frosted-red-page .ember-game-settings-panel dropdown, .ember-frosted-red-page .ember-game-settings-panel dropdown > button { color: #dedbdd; background: transparent; border: 0; border-color: transparent; box-shadow: none; }
+.ember-frosted-red-page .ember-game-settings-panel dropdown > button { padding: 2px 6px; border-radius: 5px; }
+.ember-frosted-red-page .ember-game-settings-panel dropdown > button:hover { color: #fff; background: rgba(255,255,255,.035); border-color: transparent; }
+.ember-frosted-red-page .ember-game-settings-panel dropdown:focus > button, .ember-frosted-red-page .ember-game-settings-panel dropdown:focus-visible > button { outline: none; box-shadow: none; }
+.ember-glass-blue-page .ember-game-settings-panel .ember-resolution-dropdown > button { background: transparent; border-color: transparent; }
+.ember-glass-blue-page .ember-game-settings-panel .ember-resolution-dropdown > button:hover { background: rgba(255,255,255,.035); border-color: transparent; }
+.ember-resolution-dropdown:focus, .ember-resolution-dropdown:focus-visible { outline: none; box-shadow: none; }
+.ember-resolution-dropdown:focus > button, .ember-resolution-dropdown:focus-visible > button { outline: none; box-shadow: 0 0 0 1px rgba(237,28,36,.20); }
+.ember-resolution-dropdown popover contents { padding: 4px; background: linear-gradient(145deg, #29272b, #201f23); border: 1px solid rgba(255,255,255,.10); border-radius: 9px; box-shadow: 0 12px 30px rgba(0,0,0,.38); }
+.ember-resolution-dropdown popover listview row:selected { background: rgba(237,28,36,.12); border-radius: 6px; }
+.ember-resolution-dropdown popover listview row:hover { background: rgba(255,255,255,.045); border-radius: 6px; }
+.ember-resolution-badge { min-width: 78px; padding: 5px 7px; color: #d8d4d6; background: rgba(255,255,255,.055); border: 1px solid rgba(255,255,255,.08); border-radius: 5px; font-size: 10px; font-weight: 650; font-feature-settings: "tnum"; }
+.ember-game-setting-title { color: #dedee0; font-size: 12px; font-weight: 500; }
+.ember-mangohud-options { min-width: 0; padding: 5px 12px 8px 34px; background: #242426; border: 1px solid rgba(255,255,255,.055); border-top: 0; border-radius: 0 0 3px 3px; }
+.ember-mangohud-options checkbutton { min-height: 28px; padding: 1px 6px; color: #dedee0; font-size: 11px; }
+.ember-mangohud-options checkbutton check { min-width: 16px; min-height: 16px; }
+.ember-game-setting-row switch { min-width: 56px; min-height: 32px; }
+.ember-game-setting-row dropdown, .ember-game-setting-row combobox { min-width: 150px; }
+.ember-game-setting-row button.ember-selector-action,
+.ember-game-settings-panel button.ember-selector-action { min-height: 36px; padding: 2px 10px; color: #dedbdd; background: none; background-color: transparent; border: none; outline: none; box-shadow: none; }
+.ember-game-setting-row button.ember-selector-action:hover,
+.ember-game-settings-panel button.ember-selector-action:hover { color: #fff; background: rgba(255,255,255,.035); background-color: rgba(255,255,255,.035); border: none; outline: none; box-shadow: none; }
+.ember-game-setting-row button.ember-selector-action:focus,
+.ember-game-settings-panel button.ember-selector-action:focus { outline: none; box-shadow: none; }
+.ember-game-setting-row .ember-antialiasing-select { min-width: 112px; }
+.ember-game-setting-row scale { min-width: 140px; }
+.ember-game-setting-row.ember-proton-manager { padding: 8px 12px; border-radius: 3px; }
+.ember-game-setting-row.ember-proton-manager > box { min-width: 0; }
+.ember-proton-progress progress { background: #ed1c2e; }
+.ember-game-favorite { min-width: 27px; min-height: 27px; margin: 4px; padding: 0; color: #bcbcc0; background: transparent; border: 0; box-shadow: none; font-size: 18px; }
+.ember-game-favorite:hover { color: #fff; background: rgba(0,0,0,.3); }
+.ember-game-favorite:checked { color: #ed1c24; background: rgba(0,0,0,.35); }
+
+/* OptiScaler: one vertical viewport, responsive glass cards and a fixed footer. */
+window.ember-optiscaler-dialog { background: linear-gradient(125deg, #1b1c20 0%, #342027 48%, #211b20 100%); color: #f2eef0; }
+.ember-optiscaler-dialog viewport, .ember-optiscaler-scroll { background: transparent; }
+.ember-optiscaler-dialog .ember-optiscaler-scroll scrollbar { opacity: 1; }
+.ember-optiscaler-title { color: #faf6f7; font-size: 26px; font-weight: 800; }
+.ember-optiscaler-muted { color: #bcb2b7; font-size: 12px; }
+.ember-optiscaler-mark { padding: 13px; border-radius: 13px; color: #ff4354; background: rgba(237,28,36,.12); border: 1px solid rgba(255,67,84,.22); }
+.ember-optiscaler-badge { padding: 7px 11px; border-radius: 20px; font-size: 10px; font-weight: 700; letter-spacing: .7px; color: #ffc4cb; background: rgba(237,28,36,.10); border: 1px solid rgba(255,90,108,.20); }
+.ember-optiscaler-integration { padding: 14px 16px; background: rgba(28,26,30,.74); border: 1px solid rgba(255,255,255,.10); border-radius: 10px; }
+.ember-optiscaler-integration checkbutton { font-weight: 700; }
+.ember-optiscaler-callout { padding: 12px 14px; background: rgba(237,28,36,.07); border-left: 3px solid #ed1c24; border-radius: 6px; color: #e1d7db; font-size: 12px; }
+.ember-optiscaler-callout image { color: #ff6b79; }
+.ember-optiscaler-safety { color: #d8b6bd; font-size: 11px; }
+.ember-optiscaler-help { color: #c4b8be; font-size: 12px; }
+.ember-optiscaler-help > box { margin-top: 10px; }
+.ember-optiscaler-modules { background: transparent; padding: 0; }
+.ember-optiscaler-modules > flowboxchild { padding: 0; outline: none; background: transparent; }
+.ember-optiscaler-card { min-width: 300px; padding: 17px; border-radius: 11px; background: linear-gradient(145deg, rgba(44,41,46,.94), rgba(28,27,31,.94)); border: 1px solid rgba(255,255,255,.10); box-shadow: 0 5px 16px rgba(0,0,0,.14), inset 0 1px rgba(255,255,255,.035); }
+.ember-optiscaler-section-title { color: #f6eef1; font-size: 14px; font-weight: 700; padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,.07); }
+.ember-optiscaler-field-label { color: #c4b9bf; font-size: 11px; }
+.ember-optiscaler-dialog dropdown { min-width: 0; }
+.ember-optiscaler-dialog dropdown > button { min-width: 0; padding: 8px 10px; border-radius: 7px; background: rgba(16,16,19,.44); border: 1px solid rgba(255,255,255,.11); color: #eee8ec; box-shadow: none; }
+.ember-optiscaler-dialog dropdown > button:hover { background: rgba(237,28,36,.08); border-color: rgba(255,80,99,.35); }
+.ember-optiscaler-dialog dropdown:disabled > button { color: #958b90; background: rgba(24,23,27,.28); border-color: rgba(255,255,255,.06); }
+.ember-optiscaler-dialog checkbutton check:checked { color: white; background: #ed1c24; border-color: #ff4654; }
+.ember-optiscaler-footer { padding: 14px 24px; background: rgba(18,18,21,.82); border-top: 1px solid rgba(255,255,255,.08); }
+.ember-optiscaler-footer button { min-height: 24px; padding: 7px 20px; border-radius: 7px; }
+.ember-optiscaler-footer button.suggested-action { color: white; background: #ed1c24; border: 1px solid #ff3f50; font-weight: 700; box-shadow: none; }
+.ember-optiscaler-footer button.suggested-action:hover { background: #ff2638; }
+.ember-optiscaler-error { color: #ff9aa6; font-size: 12px; margin: 0 24px; }
+.ember-optiscaler-dialog dropdown:disabled, .ember-optiscaler-dialog dropdown:disabled > button { opacity: 1; }
+.ember-optiscaler-dialog dropdown:disabled label { color: #a89da3; }
+.ember-optiscaler-footer button:not(.suggested-action) { color: #e8dfe4; background: #343037; border: 1px solid rgba(255,255,255,.10); box-shadow: none; }
+.ember-proton-catalog { background: linear-gradient(145deg, #242226, #1b1a1e); color: #eee8ec; }
+.ember-proton-catalog > box { background: transparent; }
+.ember-proton-heading .title-1 { font-size: 25px; font-weight: 750; }
+.ember-proton-variant-toggle { padding: 12px 15px; background: rgba(36,35,39,.72); border: 1px solid rgba(255,255,255,.08); border-radius: 9px; }
+.ember-proton-variant-toggle .heading { color: #eee8ec; font-weight: 650; }
+.ember-proton-variant-toggle switch { min-width: 42px; }
+.ember-proton-catalog scrolledwindow { background: transparent; }
+.ember-proton-provider { padding: 14px 16px; background: rgba(35,34,38,.86); color: #eee8ec; border: 1px solid rgba(255,255,255,.09); border-radius: 9px; }
+.ember-proton-provider:hover { background: rgba(43,41,45,.96); border-color: rgba(255,255,255,.14); }
+.ember-proton-provider > title { font-weight: 700; }
+.ember-proton-provider > box { margin-top: 8px; }
+.ember-proton-catalog dropdown > button { min-height: 40px; padding: 5px 12px; color: #dedbdd; background: rgba(44,42,46,.78); border: 1px solid rgba(255,255,255,.09); border-radius: 7px; box-shadow: none; }
+.ember-proton-catalog dropdown > button:hover { background: rgba(237,28,36,.08); border-color: rgba(255,80,99,.28); }
+.ember-proton-footer { min-height: 48px; padding: 7px 24px; background: rgba(18,18,21,.72); border-top: 1px solid rgba(255,255,255,.08); }
+.ember-proton-footer button.ember-proton-close { min-width: 0; min-height: 32px; margin: 0; padding: 5px 15px; color: #e8e3e6; background: #302e32; border: 1px solid rgba(255,255,255,.12); border-radius: 6px; font-size: 12px; font-weight: 650; box-shadow: none; }
+.ember-proton-footer button.ember-proton-close:hover { color: #fff; background: #3b363b; border-color: rgba(255,255,255,.2); }
+.ember-proton-catalog button.suggested-action { color: #fff; background: #ed1c24; border: 1px solid #ff3f50; font-weight: 700; box-shadow: none; }
+
+window.ember-capture-toolbar {
+    background: #1b1c1f;
+    border: 1px solid rgba(255, 255, 255, .10);
+    border-radius: 16px;
+}
+button.ember-capture-area,
+.ember-capture-toolbar .linked button {
+    background: #2b2b30;
+    color: #eeeaf0;
+    border: 1px solid rgba(255, 255, 255, .08);
+    box-shadow: none;
+}
+button.ember-capture-area {
+    min-width: 74px;
+    min-height: 57px;
+    border-radius: 9px;
+    padding: 6px;
+}
+button.ember-capture-area:hover,
+.ember-capture-toolbar .linked button:hover { background: #39363c; }
+button.ember-capture-area:checked,
+.ember-capture-toolbar .linked button:checked { background: #493037; color: #fff; }
+button.ember-capture-area:disabled { color: #858087; background: #242428; }
+button.ember-capture-shutter { min-width: 42px; min-height: 42px; border-radius: 999px; padding: 0; }
+.ember-capture-hud { padding: 5px 10px; color: @ember-text; font-size: 13px; font-weight: 700; font-feature-settings: "tnum"; }
+.ember-capture-gallery { min-width: 0; }
+.ember-capture-settings-expander { padding: 6px 10px; color: @ember-text; background: rgba(27,27,31,.58); border: 1px solid rgba(255,255,255,.08); border-radius: 8px; }
+.ember-capture-settings-expander > label { font-size: 13px; font-weight: 700; }
+.ember-capture-gallery-item { min-width: 150px; padding: 6px; color: @ember-text; background: @ember-card; border: 1px solid rgba(255,255,255,.08); border-radius: 8px; }
+.ember-capture-gallery-item:hover { background: #303034; border-color: rgba(237,28,36,.32); }
+.ember-capture-gallery-item picture { border-radius: 5px; background: #19191c; }
+.ember-capture-gallery-item label { font-size: 12px; }
+.ember-region-dimensions { color: #fff; font-size: 12px; font-weight: 700; }
+.ember-region-keyboard-help { color: #c5c1c4; font-size: 12px; }
+
+window.ember-region-selector { background: #111113; }
+.ember-region-controls {
+    padding: 8px 12px;
+    background: #242429;
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, .16);
+    border-radius: 16px;
+}

@@ -1,0 +1,342 @@
+app-id: io.github.HawkofLight.EmberGPU
+runtime: org.gnome.Platform
+runtime-version: '51'
+sdk: org.gnome.Sdk
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.rust-stable
+  - org.freedesktop.Sdk.Extension.llvm22
+  - org.freedesktop.Sdk.Compat.i386
+  - org.freedesktop.Sdk.Extension.toolchain-i386
+build-options:
+  prefix: /app/gamescope
+  libdir: /app/gamescope/lib
+  cflags: -I/app/gamescope/include
+  cxxflags: -I/app/gamescope/include
+  ldflags: -L/app/gamescope/lib
+  prepend-path: /app/gamescope/bin
+  prepend-ld-library-path: /app/gamescope/lib
+  prepend-pkg-config-path: /app/gamescope/lib/pkgconfig
+command: ember-gpu
+finish-args:
+  - --share=ipc
+  - --socket=pulseaudio
+  - --filesystem=xdg-pictures/Adrenalina:create
+  - --filesystem=xdg-videos/Adrenalina:create
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  - --share=network
+  - --talk-name=org.freedesktop.Flatpak
+  - --talk-name=org.gnome.Mutter.DisplayConfig
+  - --system-talk-name=org.freedesktop.login1
+  - --filesystem=/run/lactd.sock
+  # Read exported Steam launcher commands for DistroShelf/Distrobox shutdown.
+  - --filesystem=xdg-data/applications:ro
+  # Read libraries and artwork; only per-game configuration and compatibility
+  # tools are writable. Create tool/log directories at first launch.
+  - --filesystem=~/.local/share/Steam:ro
+  - --filesystem=~/.local/share/Steam/config:rw
+  - --filesystem=~/.local/share/Steam/compatibilitytools.d:create
+  - --filesystem=~/.steam/steam:ro
+  - --filesystem=~/.steam/steam/config:rw
+  - --filesystem=~/.steam/steam/compatibilitytools.d:create
+  - --filesystem=~/.var/app/com.valvesoftware.Steam/.local/share/Steam:ro
+  - --filesystem=~/.var/app/com.valvesoftware.Steam/.local/share/Steam/config:rw
+  - --filesystem=~/.var/app/com.valvesoftware.Steam/.local/share/Steam/compatibilitytools.d:create
+  - --filesystem=~/.local/share/Steam/steamapps:ro
+  - --filesystem=~/.local/share/Steam/appcache:ro
+  - --filesystem=~/.steam/steam/steamapps:ro
+  - --filesystem=~/.steam/steam/appcache:ro
+  - --filesystem=~/.var/app/com.valvesoftware.Steam/.local/share/Steam/steamapps:ro
+  - --filesystem=~/.var/app/com.valvesoftware.Steam/.local/share/Steam/appcache:ro
+  - --filesystem=~/.var/app/com.valvesoftware.Steam/.steam/steam/steamapps:ro
+  - --filesystem=~/.var/app/com.valvesoftware.Steam/.steam/steam/appcache:ro
+  - --filesystem=~/snap/steam/common/.local/share/Steam:ro
+  - --filesystem=~/snap/steam/common/.local/share/Steam/config:rw
+  - --filesystem=~/snap/steam/common/.local/share/Steam/compatibilitytools.d:create
+  - --filesystem=~/snap/steam/common/.local/share/Steam/steamapps:ro
+  - --filesystem=~/snap/steam/common/.local/share/Steam/appcache:ro
+  - --filesystem=~/snap/steam/common/.local/share/Steam/userdata:rw
+  - --filesystem=~/.config/heroic/store_cache:ro
+  - --filesystem=~/.config/heroic/images-cache:ro
+  - --filesystem=~/.var/app/com.heroicgameslauncher.hgl/config:rw
+  - --filesystem=~/.local/share/Steam/userdata:rw
+  - --filesystem=~/.steam/steam/userdata:rw
+  - --filesystem=~/.var/app/com.valvesoftware.Steam/.local/share/Steam/userdata:rw
+  - --filesystem=~/.config/heroic/GamesConfig:rw
+  - --filesystem=~/.config/MangoHud:create
+  - --filesystem=~/.var/app/com.valvesoftware.Steam/.config:rw
+  - --filesystem=~/.var/app/com.valvesoftware.Steam/config:rw
+  - --filesystem=~/.config/vkBasalt:create
+  - --filesystem=~/mangologs:create
+modules:
+  - gamescope/modules/libevdev.yml
+  - gamescope/modules/libinput.yml
+  - gamescope/modules/libseat.yml
+  - gamescope/modules/xwayland.yml
+  - gamescope/modules/libei.yml
+  - gamescope/shared-modules/luajit/luajit.json
+  - gamescope/gamescope.yml
+  - name: ember-inotify-wait
+    buildsystem: simple
+    build-commands:
+      - cc -O2 -Wall -Wextra -Werror -o ember-inotify-wait ember-inotify-wait.c
+      - install -Dm755 ember-inotify-wait /app/gamescope/bin/ember-inotify-wait
+    sources:
+      - type: file
+        path: gamescope/ember-inotify-wait.c
+  # Bundle MangoHud and mangoapp in Adrenalina. Gamescope's --mangoapp path is
+  # the supported way to display the HUD above gamescope; do not depend on the
+  # Steam Flatpak VulkanLayer.MangoHud extension for this path.
+  - name: glfw-mangohud
+    buildsystem: cmake-ninja
+    build-options:
+      prefix: /app/mangohud
+      libdir: lib
+    config-opts:
+      - -DGLFW_BUILD_EXAMPLES=OFF
+      - -DGLFW_BUILD_TESTS=OFF
+      - -DGLFW_BUILD_DOCS=OFF
+    sources:
+      - type: archive
+        archive-type: tar-gzip
+        url: https://codeload.github.com/glfw/glfw/tar.gz/d9d6f0f1f967807ffade6598ea9a631ebaf37a56
+        sha256: 96722514789b1aa1ad9c4debd874450156ea457aea691e546ffaf5b53892d5a3
+  - name: mangohud
+    buildsystem: meson
+    build-options:
+      prefix: /app/mangohud
+      libdir: lib/x86_64-linux-gnu
+      prepend-path: /app/mangohud/bin
+      prepend-pkg-config-path: /app/mangohud/lib/pkgconfig
+      ldflags: -L/app/mangohud/lib
+      prepend-ld-library-path: /app/mangohud/lib
+    config-opts:
+      - -Dappend_libdir_mangohud=false
+      - -Ddynamic_string_tokens=true
+      - -Dmangoapp=true
+      - -Dmangoplot=disabled
+      - -Dwith_nvml=disabled
+      - -Dwith_xnvctrl=disabled
+      - -Dwith_dbus=disabled
+      - -Dinclude_doc=false
+    sources:
+      - type: archive
+        url: https://github.com/flightlessmango/MangoHud/releases/download/v0.8.4/MangoHud-v0.8.4-Source.tar.xz
+        sha256: bbe5a2b976313c53f21dc24b98bbed03226589460a0cce20d923cb2c36c9d8b0
+  - name: mangohud-i386
+    only-arches: [x86_64]
+    buildsystem: meson
+    build-options:
+      prefix: /app/mangohud
+      libdir: lib/i386-linux-gnu
+      prepend-path: /app/mangohud/bin
+      prepend-pkg-config-path: /usr/lib/i386-linux-gnu/pkgconfig
+      ldflags: -m32 -L/usr/lib/i386-linux-gnu
+      ldflags-override: true
+      append-path: /usr/lib/sdk/toolchain-i386/bin
+      env:
+        PKG_CONFIG_LIBDIR: /usr/lib/i386-linux-gnu/pkgconfig:/usr/share/pkgconfig
+      prepend-ld-library-path: /app/mangohud/lib
+    config-opts:
+      - --cross-file=../compat-i386.ini
+      - -Dappend_libdir_mangohud=false
+      - -Ddynamic_string_tokens=true
+      - -Dmangoapp=false
+      - -Dmangoplot=disabled
+      - -Dwith_nvml=disabled
+      - -Dwith_xnvctrl=disabled
+      - -Dwith_dbus=disabled
+      - -Dinclude_doc=false
+    sources:
+      - type: file
+        path: compat-i386.ini
+      - type: archive
+        url: https://github.com/flightlessmango/MangoHud/releases/download/v0.8.4/MangoHud-v0.8.4-Source.tar.xz
+        sha256: bbe5a2b976313c53f21dc24b98bbed03226589460a0cce20d923cb2c36c9d8b0
+  # Ship vkBasalt inside Adrenalina instead of compiling an SDK extension on
+  # the user's host or relying on the game launcher's runtime branch.
+  - name: spirv-headers
+    buildsystem: cmake-ninja
+    builddir: true
+    config-opts:
+      - -DSPIRV_SKIP_EXECUTABLES=ON
+      - -DSPIRV_HEADERS_ENABLE_TESTS=OFF
+    cleanup:
+      - /bin
+    sources:
+      - type: git
+        url: https://github.com/KhronosGroup/SPIRV-Headers.git
+        commit: fbf86836a9b1966586faf7be7bb8a6440e156d62
+  - name: vkbasalt
+    buildsystem: meson
+    build-options:
+      prefix: /app/vkbasalt
+      libdir: lib/x86_64-linux-gnu
+    config-opts:
+      - -Dappend_libdir_vkbasalt=true
+    post-install:
+      - install -Dm644 ../config/vkBasalt.conf ${FLATPAK_DEST}/vkbasalt/etc/vkBasalt/vkBasalt.conf
+    sources:
+      - type: archive
+        path: sources/vkBasalt-0.3.2.10.zip
+        sha256: 51cbbe68e271078d66cb7a8616ac1d9fe248e9a81c2ce9d4fcbd361eab822827
+      - type: patch
+        path: patches/vkbasalt-toggle-notification.patch
+  - name: vkbasalt-i386
+    only-arches: [x86_64]
+    buildsystem: meson
+    build-options:
+      prefix: /app/vkbasalt
+      libdir: lib/i386-linux-gnu
+      append-path: /usr/lib/sdk/toolchain-i386/bin
+      prepend-pkg-config-path: /usr/lib/i386-linux-gnu/pkgconfig
+      ldflags: -m32 -L/usr/lib/i386-linux-gnu
+      ldflags-override: true
+      env:
+        PKG_CONFIG_LIBDIR: /usr/lib/i386-linux-gnu/pkgconfig:/usr/share/pkgconfig
+    config-opts:
+      - --cross-file=../compat-i386.ini
+      - -Dappend_libdir_vkbasalt=true
+    post-install:
+      - install -Dm644 ../config/vkBasalt.conf ${FLATPAK_DEST}/vkbasalt/etc/vkBasalt/vkBasalt.conf
+    sources:
+      - type: file
+        path: compat-i386.ini
+      - type: archive
+        path: sources/vkBasalt-0.3.2.10.zip
+        sha256: 51cbbe68e271078d66cb7a8616ac1d9fe248e9a81c2ce9d4fcbd361eab822827
+      - type: patch
+        path: patches/vkbasalt-toggle-notification.patch
+  # ReShade FX sources exposed by the in-game vkBasalt effect selector.
+  - name: reshade-shaders
+    buildsystem: simple
+    build-options:
+      prefix: /app/vkbasalt
+    build-commands:
+      - install -d /app/vkbasalt/share/reshade-shaders/Shaders /app/vkbasalt/share/reshade-shaders/Textures
+      - cp -a Shaders/. /app/vkbasalt/share/reshade-shaders/Shaders/
+      - cp -a Textures/. /app/vkbasalt/share/reshade-shaders/Textures/
+      - install -Dm644 README.md /app/vkbasalt/share/licenses/reshade-shaders/README.md
+      - install -Dm644 REFERENCE.md /app/vkbasalt/share/licenses/reshade-shaders/REFERENCE.md
+    sources:
+      - type: archive
+        archive-type: tar-gzip
+        url: https://codeload.github.com/crosire/reshade-shaders/tar.gz/a2314cbf9a6c96de4d434b2f9ab8fa9265b8e575
+        sha256: 7b204cd931c7cfe65924109a18dd3a5711123af4350ee6db00ac371fa3bbeb5a
+  # TriDither was split into a helper include in the legacy shader snapshot;
+  # this standalone effect is from the upstream nvidia collection revision.
+  - name: reshade-tridither
+    buildsystem: simple
+    build-options:
+      prefix: /app/vkbasalt
+    build-commands:
+      - install -Dm644 ShadersAndTextures/TriDither.fx /app/vkbasalt/share/reshade-shaders/Shaders/TriDither.fx
+    sources:
+      - type: archive
+        archive-type: tar-gzip
+        url: https://codeload.github.com/crosire/reshade-shaders/tar.gz/6b452c4a101ccb228c4986560a51c571473c517b
+        sha256: 8e25a16b50b811e670818c3cd2b28c7fcc21ddc00ed6d896940ce10fe10edb4d
+  - name: flatbox
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 flatbox -t /app/bin/
+    sources:
+      - type: archive
+        only-arches:
+          - x86_64
+        url: https://github.com/ilya-zlobintsev/flatbox/releases/download/v0.0.14/flatbox-Linux-musl-x86_64.tar.gz
+        strip-components: 0
+        sha256: b13ecb1cd79831c9c0cb56f61da9ad6abff188eb0909e3e98d243054418ad129
+      - type: archive
+        only-arches:
+          - aarch64
+        url: https://github.com/ilya-zlobintsev/flatbox/releases/download/v0.0.14/flatbox-Linux-musl-arm64.tar.gz
+        strip-components: 0
+        sha256: ecceae9d69593a465aeb39618cdd0799719fb704a836ffedd428a3349c095106
+  - name: lact-libdisplay-info
+    buildsystem: meson
+    build-options:
+      prefix: /app
+      libdir: lib
+    post-install:
+      # Gamescope brings libdisplay-info 0.4, while the daemon's Rust binding
+      # requires the ABI-compatible 0.3 pkg-config version. Put the app copy
+      # first in the shared build search path after Gamescope has been built.
+      - install -Dm644 /app/lib/pkgconfig/libdisplay-info.pc /app/gamescope/lib/pkgconfig/libdisplay-info.pc
+    sources:
+      - type: archive
+        url: https://gitlab.freedesktop.org/emersion/libdisplay-info/-/archive/0.3.0/libdisplay-info-0.3.0.tar.gz
+        sha256: 2b467e3336aec63819d6aca28d7310d3dc7415b2b3a3c3a5aec9d3727053c078
+  - name: gpu-screen-recorder
+    buildsystem: meson
+    build-options:
+      prefix: /app
+      libdir: lib
+    config-opts:
+      - -Dsystemd=false
+      - -Dcapabilities=false
+      - -Dnvidia_suspend_fix=false
+      - -Dapp_audio=false
+    post-install:
+      - install -Dm644 ../LICENSE /app/share/licenses/gpu-screen-recorder/LICENSE
+    cleanup:
+      - /bin/gsr-kms-server
+      - /bin/gsr-cli
+      - /include/gsr
+      - /share/gpu-screen-recorder/scripts
+    sources:
+      - type: dir
+        path: ../third-party/gpu-screen-recorder
+  - name: ember-gpu
+    buildsystem: simple
+    build-options:
+      append-path: /usr/lib/sdk/rust-stable/bin:/usr/lib/sdk/llvm22/bin
+      prepend-ld-library-path: /usr/lib/sdk/llvm22/lib
+      prepend-pkg-config-path: /app/lib/pkgconfig
+      env:
+        CARGO_HOME: /run/build/ember-gpu/cargo
+        LD_LIBRARY_PATH: /app/lib:/app/gamescope/lib:/usr/lib/sdk/llvm22/lib
+    build-commands:
+      - cargo --offline build --locked --release -p lact-gui --bin ember-gpu --features lact-daemon/display-info
+      - cargo --offline build --locked --release -p lact --no-default-features --features=nvidia,display-info
+      - cc -std=c11 -O2 -Wall -Wextra flatpak/vulkan-summary.c -lvulkan -o vulkan-summary
+      - install -Dm755 vulkan-summary /app/bin/ember-vulkan-summary
+      - install -Dm755 target/release/ember-gpu /app/bin/ember-gpu
+      - install -Dm755 target/release/lact /app/bin/lact-headless
+      - install -Dm755 flatpak/daemon.sh /app/bin/daemon.sh
+      - install -Dm755 flatpak/install-lactd.sh /app/bin/install-lactd.sh
+      - install -Dm755 /usr/lib/x86_64-linux-gnu/liboeffis.so.1 /app/gamescope/lib/liboeffis.so.1
+      - install -Dm755 /usr/bin/dbus-run-session /app/gamescope/bin/dbus-run-session
+      - install -Dm755 /usr/bin/dbus-update-activation-environment /app/gamescope/bin/dbus-update-activation-environment
+      - install -Dm755 /usr/bin/dbus-daemon /app/gamescope/bin/dbus-daemon
+      - install -Dm755 /usr/lib/x86_64-linux-gnu/libapparmor.so.1 /app/gamescope/lib/libapparmor.so.1
+      - install -Dm755 /usr/lib/x86_64-linux-gnu/libstdc++.so.6 /app/gamescope/lib/libstdc++.so.6
+      - install -Dm755 /usr/lib/x86_64-linux-gnu/libgcc_s.so.1 /app/gamescope/lib/libgcc_s.so.1
+      - install -Dm755 /usr/lib/x86_64-linux-gnu/libxkbcommon.so.0 /app/gamescope/lib/libxkbcommon.so.0
+      # Steam Pressure Vessel uses its own runtime, which omits several GNOME
+      # Platform libraries Gamescope/Xwayland need. Bundle those runtime ABI
+      # libraries and xkbcomp so per-game Gamescope also works inside Proton.
+      - for lib in libavif.so.16 libSvtAv1Enc.so.4 libaom.so.3 libdav1d.so.7 libpixman-1.so.0 libwayland-server.so.0 libepoxy.so.0 libnettle.so.9 libxkbfile.so.1 liblcms2.so.2; do install -Dm755 "/usr/lib/x86_64-linux-gnu/$lib" "/app/gamescope/lib/$lib"; done
+      - install -Dm755 /usr/bin/xkbcomp /app/gamescope/bin/xkbcomp
+      - install -Dm644 LICENSE /app/share/licenses/io.github.HawkofLight.EmberGPU/LICENSE
+      - install -Dm644 flatpak/assets/io.github.HawkofLight.EmberGPU.desktop /app/share/applications/io.github.HawkofLight.EmberGPU.desktop
+      - install -Dm644 flatpak/assets/io.github.HawkofLight.EmberGPU.svg /app/share/icons/hicolor/scalable/apps/io.github.HawkofLight.EmberGPU.svg
+      - install -Dm644 flatpak/assets/io.github.HawkofLight.EmberGPU-64.png /app/share/icons/hicolor/64x64/apps/io.github.HawkofLight.EmberGPU.png
+      - install -Dm644 flatpak/assets/io.github.HawkofLight.EmberGPU-128.png /app/share/icons/hicolor/128x128/apps/io.github.HawkofLight.EmberGPU.png
+      - install -Dm644 flatpak/assets/io.github.HawkofLight.EmberGPU.metainfo.xml /app/share/metainfo/io.github.HawkofLight.EmberGPU.metainfo.xml
+    sources:
+      - cargo-sources.json
+      - type: dir
+        path: ../
+        skip:
+          - target
+          - target_ra
+          - .git
+          - build-dir
+          - build-*
+          - repo
+          - .test-artifacts
+          - build-gamescope-20261023
+          - build-vkbasalt-repo
+          - .flatpak-builder

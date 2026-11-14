@@ -1,0 +1,31 @@
+app-id: io.github.HawkofLight.EmberGPU
+runtime: org.gnome.Platform
+runtime-version: '51'
+sdk: org.gnome.Sdk
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.rust-stable
+  - org.freedesktop.Sdk.Extension.llvm22
+modules:
+  - name: ember-gpu
+    buildsystem: simple
+    build-options:
+      append-path: /usr/lib/sdk/rust-stable/bin:/usr/lib/sdk/llvm22/bin
+      prepend-ld-library-path: /usr/lib/sdk/llvm22/lib
+      env:
+        CARGO_HOME: /run/build/ember-gpu/cargo
+    build-commands:
+      - cargo test --offline --locked -p lact-gui gamescope_setup -- --nocapture
+      - cargo --offline build --locked --release -p lact-gui --bin ember-gpu
+      - install -Dm755 target/release/ember-gpu /app/bin/ember-gpu
+    sources:
+      - cargo-sources.json
+      - type: dir
+        path: ../
+        skip:
+          - target
+          - target_ra
+          - .git
+          - build-dir
+          - build-gamescope-20261023
+          - build-vkbasalt-repo
+          - .flatpak-builder

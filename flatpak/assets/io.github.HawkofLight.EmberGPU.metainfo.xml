@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.HawkofLight.EmberGPU</id>
+  <name>Adrenalina</name>
+  <summary>Monitor and tune graphics hardware</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <description>
+    <p>Adrenalina is a desktop interface for monitoring and tuning graphics hardware through the LACT host service. It shows live telemetry, offers performance presets, and preserves detailed manual controls.</p>
+  </description>
+  <launchable type="desktop-id">io.github.HawkofLight.EmberGPU.desktop</launchable>
+  <url type="homepage">https://github.com/HawkofLight/EmberGPU</url>
+  <content_rating type="oars-1.1"/>
+</component>

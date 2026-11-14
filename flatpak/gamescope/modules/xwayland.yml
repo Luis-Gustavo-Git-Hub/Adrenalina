@@ -1,0 +1,103 @@
+name: xwayland
+buildsystem: meson
+config-opts:
+  - -Dsecure-rpc=false
+sources:
+  - type: archive
+    url: https://xorg.freedesktop.org/archive/individual/xserver/xwayland-24.1.14.tar.xz
+    sha256: 4eb6b98d678299a4b96138d886345b294130695760345ef84596225a8224078a
+    x-checker-data:
+      type: anitya
+      project-id: 180949
+      stable-only: true
+      url-template: https://xorg.freedesktop.org/archive/individual/xserver/xwayland-$version.tar.xz
+cleanup:
+  - /lib/xorg
+  - /lib/pkgconfig
+  - /share
+modules:
+  - name: fontutil
+    buildsystem: autotools
+    sources:
+      - type: archive
+        url: https://xorg.freedesktop.org/releases/individual/font/font-util-1.4.2.tar.xz
+        sha256: 02e4f8afdcf03cc8372ca9c37aa104b1e36b47722dbc79531be08f0a4c622999
+        x-checker-data:
+          type: anitya
+          project-id: 15055
+          stable-only: true
+          url-template: https://xorg.freedesktop.org/releases/individual/font/font-util-$version.tar.xz
+    cleanup:
+      - '*'
+  - name: xres
+    buildsystem: autotools
+    config-opts:
+      - --disable-static
+    sources:
+      - type: archive
+        url: https://xorg.freedesktop.org/releases/individual/lib/libXres-1.2.3.tar.gz
+        sha256: e1ee4845aa6a59e6ba7145422279ffc7da521b4d3dd302c0b1febdf45d06d093
+        x-checker-data:
+          type: anitya
+          project-id: 1790
+          stable-only: true
+          url-template: https://xorg.freedesktop.org/releases/individual/lib/libXres-$version.tar.gz
+    cleanup:
+      - /include
+      - /lib/*.la
+      - /lib/pkgconfig
+      - /share/man
+
+  - name: libxcvt
+    buildsystem: meson
+    sources:
+      - type: archive
+        url: https://xorg.freedesktop.org/releases/individual/lib/libxcvt-0.1.3.tar.xz
+        sha256: a929998a8767de7dfa36d6da4751cdbeef34ed630714f2f4a767b351f2442e01
+        x-checker-data:
+          type: anitya
+          project-id: 235147
+          stable-only: true
+          url-template: https://xorg.freedesktop.org/releases/individual/lib/libxcvt-$version.tar.xz
+    cleanup:
+      - /bin
+      - /include
+      - /lib/pkgconfig
+      - /share/man
+
+  - name: libxfont2
+    buildsystem: autotools
+    config-opts:
+      - --disable-static
+    sources:
+      - type: archive
+        url: https://xorg.freedesktop.org/releases/individual/lib/libXfont2-2.0.9.tar.xz
+        sha256: f042a370666815e7b941e9b7019024755bd1c6c2954afbfa515af378251799e2
+        x-checker-data:
+          type: anitya
+          project-id: 17165
+          stable-only: true
+          url-template: https://xorg.freedesktop.org/releases/individual/lib/libXfont2-$version.tar.xz
+    cleanup:
+      - /include
+      - /lib/*.la
+      - /lib/pkgconfig
+
+    modules:
+      - name: libfontenc
+        buildsystem: autotools
+        config-opts:
+          - --disable-static
+        sources:
+          - type: archive
+            url: https://xorg.freedesktop.org/releases/individual/lib/libfontenc-1.1.9.tar.xz
+            sha256: 9d8392705cb10803d5fe1d27d236cbab3f664e26841ce01916bbbe430cf273e2
+            x-checker-data:
+              type: anitya
+              project-id: 1613
+              stable-only: true
+              url-template: https://xorg.freedesktop.org/releases/individual/lib/libfontenc-$version.tar.xz
+        cleanup:
+          - /include
+          - /lib/*.la
+          - /lib/pkgconfig

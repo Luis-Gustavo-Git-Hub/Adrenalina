@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Adrenalina
+Comment=Monitor and tune graphics hardware
+GenericName=GPU Control Application
+Exec=ember-gpu
+Icon=io.github.HawkofLight.EmberGPU
+Terminal=false
+Categories=System;
+Keywords=GPU;graphics;monitoring;tuning;

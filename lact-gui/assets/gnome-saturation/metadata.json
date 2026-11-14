@@ -1,0 +1,7 @@
+{
+  "uuid": "saturation@embergpu.github.io",
+  "name": "EmberGPU Saturation",
+  "description": "Software display saturation with per-Steam-game profiles managed by EmberGPU.",
+  "shell-version": ["45", "46", "47", "48", "49", "50", "51"],
+  "url": "https://github.com/HawkofLight/LACT"
+}

@@ -1,0 +1,59 @@
+id: org.freedesktop.Platform.VulkanLayer.vkBasalt
+branch: '26.08'
+runtime: org.freedesktop.Platform
+runtime-version: '26.08'
+sdk: org.freedesktop.Sdk
+sdk-extensions:
+  - org.freedesktop.Sdk.Compat.i386
+  - org.freedesktop.Sdk.Extension.toolchain-i386
+build-extension: true
+appstream-compose: false
+build-options:
+  prefix: /usr/lib/extensions/vulkan/vkBasalt
+  prepend-path: /usr/lib/extensions/vulkan/vkBasalt/bin
+  env:
+    C_INCLUDE_PATH: /usr/lib/extensions/vulkan/vkBasalt/include
+    CPLUS_INCLUDE_PATH: /usr/lib/extensions/vulkan/vkBasalt/include
+  strip: true
+modules:
+  - name: spirv-headers
+    buildsystem: cmake-ninja
+    builddir: true
+    config-opts:
+      - -DSPIRV_SKIP_EXECUTABLES=ON
+    cleanup:
+      - /bin
+    sources:
+      - type: archive
+        path: sources/SPIRV-Headers-main.zip
+        sha256: c764c82ff43e2dfc9a137ea0b504979a5da522face716b1add9a46872bebaab9
+        strip-components: 1
+  - name: vkBasalt
+    post-install:
+      - install -Dm644 ../config/vkBasalt.conf ${FLATPAK_DEST}/etc/vkBasalt/vkBasalt.conf
+    build-options:
+      libdir: lib/x86_64-linux-gnu
+    buildsystem: meson
+    config-opts:
+      - -Dappend_libdir_vkbasalt=true
+    sources:
+      - type: archive
+        path: sources/vkBasalt-0.3.2.10.zip
+        sha256: 51cbbe68e271078d66cb7a8616ac1d9fe248e9a81c2ce9d4fcbd361eab822827
+        strip-components: 1
+  - name: vkBasalt-32bit
+    build-options:
+      prepend-pkg-config-path: /usr/lib/i386-linux-gnu/pkgconfig
+      append-path: /usr/lib/sdk/toolchain-i386/bin
+      env:
+        CC: ccache i686-unknown-linux-gnu-gcc
+        CXX: ccache i686-unknown-linux-gnu-g++
+      libdir: lib/i386-linux-gnu
+    buildsystem: meson
+    config-opts:
+      - -Dappend_libdir_vkbasalt=true
+    sources:
+      - type: archive
+        path: sources/vkBasalt-0.3.2.10.zip
+        sha256: 51cbbe68e271078d66cb7a8616ac1d9fe248e9a81c2ce9d4fcbd361eab822827
+        strip-components: 1

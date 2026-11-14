@@ -1,0 +1,8 @@
+{
+  "uuid": "capture-position@embergpu.github.io",
+  "name": "Adrenalina Capture Position",
+  "description": "Places the Adrenalina quick capture panel at the bottom center of the primary display.",
+  "shell-version": ["51"],
+  "version": 1,
+  "url": "https://github.com/HawkofLight/LACT"
+}

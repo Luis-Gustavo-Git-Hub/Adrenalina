@@ -16,7 +16,7 @@ Os artefatos de cada execução ficam disponíveis por 14 dias. Se a instalaçã
 
 O código-fonte está organizado diretamente na raiz do repositório, junto com os manifests, scripts, documentação e componentes usados pelo aplicativo. O workflow compila essa árvore e também publica um ZIP do mesmo código como artefato **Adrenalina-source**.
 
-Capturas locais de hardware em `tests/snapshots` foram omitidas por conterem dados específicos de dispositivos; os testes do app continuam no repositório.
+Capturas, snapshots de hardware, fixtures de telemetria e relatórios do ambiente local foram omitidos da árvore publicada. Código, manifests, documentação geral e arquivos necessários ao build permanecem organizados na raiz.
 
 ## Compilação
 
