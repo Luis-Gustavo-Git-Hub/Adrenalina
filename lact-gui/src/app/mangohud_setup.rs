@@ -3144,7 +3144,7 @@ fn steam_launch_profile_path(home: &Path, flatpak: bool, title: &str) -> PathBuf
 
 fn steam_launch_profile_pointer(title: &str) -> String {
     let slug = steam_launch_profile_slug(title);
-    format!("\"$XDG_CONFIG_HOME/Adrenalina/{slug}\" %command%")
+    format!("\"${{XDG_CONFIG_HOME:-$HOME/.config}}/Adrenalina/{slug}\" %command%")
 }
 
 fn launch_profile_header(app_id: &str, source_options: &str) -> String {
@@ -3220,14 +3220,16 @@ fn read_steam_launch_profile(
     app_id: &str,
     launch_options: &str,
 ) -> Result<String, String> {
-    let profile_path_token = format!(
-        "$XDG_CONFIG_HOME/Adrenalina/{}",
-        steam_launch_profile_slug(title)
-    );
+    let slug = steam_launch_profile_slug(title);
+    let profile_path_tokens = [
+        format!("${{XDG_CONFIG_HOME:-$HOME/.config}}/Adrenalina/{slug}"),
+        // Keep reading launch options written by earlier Adrenalina versions.
+        format!("$XDG_CONFIG_HOME/Adrenalina/{slug}"),
+    ];
     let tokens = shell_tokens(launch_options);
     let is_profile_pointer = tokens
         .first()
-        .is_some_and(|(_, _, word)| word == &profile_path_token)
+        .is_some_and(|(_, _, word)| profile_path_tokens.iter().any(|token| word == token))
         && tokens
             .get(1)
             .is_some_and(|(_, _, word)| word == "%command%");
@@ -4141,7 +4143,9 @@ mod tests {
         let home = root.join("home");
         let source = "MANGOHUD=1 \"$XDG_CONFIG_HOME/MangoHud/emberhud\" %command% --keep";
         let profile_path = steam_launch_profile_path(&home, false, "Cyberpunk 2077");
-        let expected_pointer = "\"$XDG_CONFIG_HOME/Adrenalina/Cyberpunk-2077\" %command%";
+        let expected_pointer =
+            "\"${XDG_CONFIG_HOME:-$HOME/.config}/Adrenalina/Cyberpunk-2077\" %command%";
+        let legacy_pointer = "\"$XDG_CONFIG_HOME/Adrenalina/Cyberpunk-2077\" %command%";
         let mut backups = Vec::new();
 
         assert_eq!(
@@ -4170,6 +4174,11 @@ mod tests {
         );
         assert_eq!(
             read_steam_launch_profile(&home, false, "Cyberpunk 2077", "1091500", expected_pointer,)
+                .unwrap(),
+            source
+        );
+        assert_eq!(
+            read_steam_launch_profile(&home, false, "Cyberpunk 2077", "1091500", legacy_pointer,)
                 .unwrap(),
             source
         );
