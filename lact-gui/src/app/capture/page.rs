@@ -158,7 +158,7 @@ pub fn view(parent: &adw::ApplicationWindow) -> gtk::Widget {
     open.connect_clicked({
         let (last, status) = (last.clone(), status.clone());
         move |_| {
-            let Some((path, is_photo)) = last.borrow().clone() else {
+            let Some((path, _)) = last.borrow().clone() else {
                 return;
             };
             let uri = gio::File::for_path(path).uri();
@@ -178,7 +178,7 @@ pub fn view(parent: &adw::ApplicationWindow) -> gtk::Widget {
     show_folder.connect_clicked({
         let (last, status) = (last.clone(), status.clone());
         move |_| {
-            let Some((path, _)) = last.borrow().clone() else {
+            let Some((path, is_photo)) = last.borrow().clone() else {
                 return;
             };
             launch_capture_uri(
@@ -308,6 +308,7 @@ pub fn view(parent: &adw::ApplicationWindow) -> gtk::Widget {
         }
     });
 
+    let clipboard_for_start = gtk::prelude::WidgetExt::display(parent).clipboard();
     let menu_weak = capture_menu.downgrade();
     let application = parent.application();
     let parent = parent.downgrade();
@@ -316,7 +317,6 @@ pub fn view(parent: &adw::ApplicationWindow) -> gtk::Widget {
     let hud_for_start = hud_status.clone();
     let toast_for_start = toast_overlay.clone();
     let gallery_for_start = gallery.clone();
-    let clipboard_for_start = gtk::prelude::WidgetExt::display(parent).clipboard();
     let start = Rc::new(move |mode| {
         if active.borrow().is_some() {
             return;
