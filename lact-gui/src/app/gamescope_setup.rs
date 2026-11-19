@@ -127,7 +127,7 @@ impl GamescopeScaler {
     }
 }
 
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct GamescopeOptions {
     pub backend: GamescopeBackend,
@@ -140,6 +140,24 @@ pub struct GamescopeOptions {
     pub display_index: Option<u32>,
     pub refresh_rate: Option<u32>,
     pub adaptive_sync: bool,
+}
+
+impl Default for GamescopeOptions {
+    fn default() -> Self {
+        Self {
+            backend: GamescopeBackend::default(),
+            window_mode: GamescopeWindowMode::default(),
+            // Fullscreen games usually need Gamescope to confine the pointer
+            // to the game surface. Users can still disable this in the profile.
+            force_grab_cursor: true,
+            grab_keyboard: false,
+            force_windows_fullscreen: false,
+            scaler: GamescopeScaler::default(),
+            display_index: None,
+            refresh_rate: None,
+            adaptive_sync: false,
+        }
+    }
 }
 
 impl GamescopeOptions {
@@ -1143,6 +1161,14 @@ mod tests {
         assert!(launch_options.contains("env MANGOHUD=1 ENABLE_VKBASALT=1"));
         assert!(!launch_options.contains("-F fsr"));
         assert_eq!(read_steam_profile(&launch_options), Some(profile));
+    }
+
+    #[test]
+    fn gamescope_defaults_to_fullscreen_cursor_capture() {
+        let profile = GamescopeProfile::default();
+        assert_eq!(profile.options.window_mode, GamescopeWindowMode::Fullscreen);
+        assert!(profile.options.force_grab_cursor);
+        assert!(profile.arguments().contains("--force-grab-cursor"));
     }
 
     #[test]
