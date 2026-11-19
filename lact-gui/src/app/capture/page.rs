@@ -193,7 +193,7 @@ pub fn view(parent: &adw::ApplicationWindow) -> gtk::Widget {
         let (last, status, copy) = (last.clone(), status.clone(), copy.downgrade());
         let clipboard = gtk::prelude::WidgetExt::display(parent).clipboard();
         move |_| {
-            let Some((path, _)) = last.borrow().clone() else {
+            let Some((path, is_photo)) = last.borrow().clone() else {
                 return;
             };
             if let Some(copy) = copy.upgrade() {
