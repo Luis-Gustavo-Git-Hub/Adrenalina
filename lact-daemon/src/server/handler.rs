@@ -636,6 +636,8 @@ impl<'a> Handler {
             gpu_config.performance_level = Some(level);
 
             if level != PerformanceLevel::Manual {
+                gpu_config.power_profile_mode_index = None;
+                gpu_config.custom_power_profile_mode_hueristics.clear();
                 gpu_config.power_states.clear();
             }
         })
@@ -651,6 +653,8 @@ impl<'a> Handler {
         let mut gpu_config = self.get_gpu_config(id).await?.unwrap_or_default();
         gpu_config.performance_level = Some(level);
         if level != PerformanceLevel::Manual {
+            gpu_config.power_profile_mode_index = None;
+            gpu_config.custom_power_profile_mode_hueristics.clear();
             gpu_config.power_states.clear();
         }
         self.controller_by_id(id)
