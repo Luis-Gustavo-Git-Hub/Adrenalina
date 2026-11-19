@@ -202,6 +202,7 @@ pub fn view(parent: &adw::ApplicationWindow) -> gtk::Widget {
             status.set_text(&fl!(I18N, "capture-copying-media"));
             let status = status.clone();
             let copy = copy.clone();
+            let clipboard = clipboard.clone();
             glib::MainContext::default().spawn_local(async move {
                 match copy_capture_to_clipboard(path, is_photo, clipboard).await {
                     Ok(()) => status.set_text(&fl!(I18N, "capture-media-copied")),
