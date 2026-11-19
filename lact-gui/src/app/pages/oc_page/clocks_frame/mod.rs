@@ -24,7 +24,6 @@ use relm4::{
 };
 use std::{collections::HashSet, sync::Arc};
 
-const DEFAULT_VOLTAGE_OFFSET_RANGE: i32 = 250;
 
 pub struct ClocksFrame {
     adjustments: FactoryHashMap<ClockspeedType, AdjustmentRow<ClockspeedType>>,
@@ -657,12 +656,10 @@ impl ClocksFrame {
                     }
                 }
 
-                if let Some(current) = table.voltage_offset {
-                    let (min, max) = table
-                        .od_range
-                        .voltage_offset
-                        .and_then(|range| range.into_full())
-                        .unwrap_or((-DEFAULT_VOLTAGE_OFFSET_RANGE, DEFAULT_VOLTAGE_OFFSET_RANGE));
+                if let Some(current) = table.voltage_offset
+                    && let Some((min, max)) = table.od_range.voltage_offset.and_then(|range| range.into_full())
+                    && min < max && (min..=max).contains(&current)
+                {
 
                     self.set_clock(
                         ClockspeedType::VoltageOffset,
