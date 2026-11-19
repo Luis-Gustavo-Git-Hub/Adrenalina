@@ -59,7 +59,7 @@ impl relm4::Component for PowerFrame {
                 set_halign: gtk::Align::End,
                 set_hexpand: true,
                 #[watch]
-                set_visible: !model.power_row.is_empty(),
+                set_visible: !model.power_row.is_empty() && model.reset_cap().is_some(),
             },
             #[template]
             #[local]
@@ -114,15 +114,19 @@ impl relm4::Component for PowerFrame {
             PowerFrameMsg::PowerStats(power) => {
                 self.power_row.clear();
 
-                if let Some(value) = power.cap_current {
+                if let (Some(value), Some(lower), Some(upper)) =
+                    (power.cap_current, power.cap_min, power.cap_max)
+                    && lower > 0.0 && lower < upper && upper.is_finite()
+                    && (lower..=upper).contains(&value)
+                {
                     self.power_row.insert(
                         (),
                         AdjustmentRowInit {
                             title: fl!(I18N, "power-cap"),
                             unit: fl!(I18N, "watt"),
                             value,
-                            lower: power.cap_min.unwrap_or_default(),
-                            upper: power.cap_max.unwrap_or_default(),
+                            lower,
+                            upper,
                             ..Default::default()
                         },
                     );
@@ -135,10 +139,10 @@ impl relm4::Component for PowerFrame {
             }
             PowerFrameMsg::RefreshVisibility => (),
             PowerFrameMsg::Reset => {
-                if !self.power_row.is_empty() {
+                if let Some(default) = self.reset_cap() && !self.power_row.is_empty() {
                     self.power_row.send(
                         &(),
-                        AdjustmentRowMsg::SetValue(self.power.cap_default.unwrap_or_default()),
+                        AdjustmentRowMsg::SetValue(default),
                     );
                 }
             }
@@ -149,6 +153,11 @@ impl relm4::Component for PowerFrame {
 }
 
 impl PowerFrame {
+    fn reset_cap(&self) -> Option<f64> {
+        let range = self.power.cap_min?..=self.power.cap_max?;
+        self.power.cap_default.filter(|value| range.contains(value))
+    }
+
     fn is_available(&self) -> bool {
         !self.power_row.is_empty()
             || self
