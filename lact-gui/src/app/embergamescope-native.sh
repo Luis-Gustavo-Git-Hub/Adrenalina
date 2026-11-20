@@ -161,9 +161,9 @@ if ((output_auto)); then
     if [[ $backend_effective == sdl || $backend_effective == auto ]]; then
         live_output=$(xrandr_output_geometry "$selected_display" || true)
     elif [[ $backend_effective == wayland ]] && command -v gdbus >/dev/null 2>&1; then
-        state=$(gdbus call --session --dest org.freedesktop.Mutter.DisplayConfig \
+        state=$(gdbus call --session --dest org.gnome.Mutter.DisplayConfig \
             --object-path /org/gnome/Mutter/DisplayConfig \
-            --method org.freedesktop.Mutter.DisplayConfig.GetCurrentState 2>/dev/null || true)
+            --method org.gnome.Mutter.DisplayConfig.GetCurrentState 2>/dev/null || true)
         active_modes=$(printf '%s' "$state" | grep -oE \
             "'([0-9]{3,5})x([0-9]{3,5})@[0-9.eE+-]+'[[:space:]]*,[[:space:]]*[0-9]+,[[:space:]]*[0-9]+,[[:space:]]*[0-9.eE+-]+,[[:space:]]*[0-9.eE+-]+,[[:space:]]*\\[[^]]*\\],[[:space:]]*\\{[^}]*'is-current':[[:space:]]*<true>[^}]*\\}" \
             | sed -nE "s/^'([0-9]{3,5})x([0-9]{3,5})@.*/\\1x\\2/p")
