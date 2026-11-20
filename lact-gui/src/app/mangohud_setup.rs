@@ -3225,6 +3225,7 @@ fn read_steam_launch_profile(
         format!("${{XDG_CONFIG_HOME:-$HOME/.config}}/Adrenalina/{slug}"),
         // Keep reading launch options written by earlier Adrenalina versions.
         format!("$XDG_CONFIG_HOME/Adrenalina/{slug}"),
+        format!("$HOME/.config/Adrenalina/{slug}"),
     ];
     let tokens = shell_tokens(launch_options);
     let is_profile_pointer = tokens
@@ -3237,9 +3238,13 @@ fn read_steam_launch_profile(
         return Ok(launch_options.to_owned());
     }
     let path = steam_launch_profile_path(home, flatpak, title);
-    let content =
-        fs::read_to_string(&path).map_err(|error| format!("{}: {error}", path.display()))?;
-    let mut source = decode_launch_profile(&content, app_id)?;
+    let mut source = match fs::read_to_string(&path) {
+        Ok(content) => decode_launch_profile(&content, app_id)?,
+        // Recover broken pointers from earlier installs when reapplying the
+        // game settings. Arguments saved after %command% still belong to Steam.
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => "%command%".to_owned(),
+        Err(error) => return Err(format!("{}: {error}", path.display())),
+    };
     let trailing_args = &launch_options[tokens[1].1..];
     if !trailing_args.trim().is_empty() {
         source.push_str(trailing_args);
@@ -4135,6 +4140,22 @@ mod tests {
             Some("$XDG_CONFIG_HOME/MangoHud/Adrenalina/Hades II (1145350).conf")
         );
         fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn missing_steam_profile_keeps_external_game_arguments() {
+        let home = Path::new("/nonexistent");
+        assert_eq!(
+            read_steam_launch_profile(
+                home,
+                true,
+                "Cyberpunk 2077",
+                "2419140711",
+                r#""$XDG_CONFIG_HOME/Adrenalina/Cyberpunk-2077" %command% --skip-launcher"#,
+            )
+            .unwrap(),
+            "%command% --skip-launcher"
+        );
     }
 
     #[test]
