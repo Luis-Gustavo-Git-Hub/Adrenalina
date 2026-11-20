@@ -86,6 +86,7 @@ pub(super) struct Capture {
     pub(super) path: PathBuf,
     pub(super) preview: Option<gdk::Texture>,
     pub(super) destination: PathBuf,
+    pub(super) warning: Option<String>,
 }
 
 fn capture_folder(video: bool) -> PathBuf {
@@ -293,18 +294,27 @@ pub(super) async fn capture_file(
             if video {
                 if let Err(error) = remux_to_mp4(&path, &destination, &diagnostics).await {
                     let _ = fs::remove_file(destination.with_extension("mp4.partial"));
-                    anyhow::bail!(fl!(
+                    let warning = fl!(
                         I18N,
                         "capture-remux-error",
                         path = path.display().to_string(),
                         error = error.to_string()
-                    ));
+                    );
+                    return Ok(Some(Capture {
+                        destination: path.clone(),
+                        path: path.clone(),
+                        preview: None,
+                        warning: Some(warning),
+                    }));
                 }
-                fs::remove_file(&path)?;
+                if let Err(error) = fs::remove_file(&path) {
+                    tracing::warn!(%error, ?path, "could not remove MKV after saving MP4");
+                }
                 return Ok(Some(Capture {
                     path: destination.clone(),
                     preview: None,
                     destination,
+                    warning: None,
                 }));
             }
             let webp = matches!(mode, Mode::Photo { format: CaptureImageFormat::Webp, .. });
@@ -322,6 +332,7 @@ pub(super) async fn capture_file(
                     path: destination.clone(),
                     preview: None,
                     destination,
+                    warning: None,
                 }));
             }
             let preview = if crop {
@@ -333,6 +344,7 @@ pub(super) async fn capture_file(
                 path: path.clone(),
                 preview,
                 destination,
+                warning: None,
             }));
         }
         if !has_output

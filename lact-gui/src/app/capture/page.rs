@@ -429,6 +429,11 @@ pub fn view(parent: &adw::ApplicationWindow) -> gtk::Widget {
             stop.set_visible(false);
             hud_status.set_visible(false);
             stop.set_label(&fl!(I18N, "capture-stop-save"));
+            let warning = result
+                .as_ref()
+                .ok()
+                .and_then(Option::as_ref)
+                .and_then(|capture| capture.warning.clone());
             let result = match result {
                 Ok(Some(capture)) if closing.get() && capture.preview.is_some() => {
                     let _ = gio::spawn_blocking(move || fs::remove_file(capture.path)).await;
@@ -439,11 +444,12 @@ pub fn view(parent: &adw::ApplicationWindow) -> gtk::Widget {
             };
             match result {
                 Ok(Some(path)) => {
-                    status.set_text(&fl!(
+                    let saved_message = warning.unwrap_or_else(|| fl!(
                         I18N,
                         "capture-file-saved",
                         path = path.display().to_string()
                     ));
+                    status.set_text(&saved_message);
                     let is_photo = matches!(mode, Mode::Photo { .. });
                     *last.borrow_mut() = Some((path.clone(), is_photo));
                     open.set_sensitive(true);
@@ -454,14 +460,14 @@ pub fn view(parent: &adw::ApplicationWindow) -> gtk::Widget {
                         let path_to_copy = path.clone();
                         let clipboard = clipboard.clone();
                         let status = status.clone();
+                        let saved_message = saved_message.clone();
                         glib::MainContext::default().spawn_local(async move {
-                            match copy_capture_to_clipboard(path_to_copy, is_photo, clipboard).await {
-                                Ok(()) => status.set_text(&fl!(I18N, "capture-media-copied")),
-                                Err(error) => status.set_text(&fl!(
-                                    I18N,
-                                    "capture-copy-error",
-                                    error = error
-                                )),
+                            if let Err(error) =
+                                copy_capture_to_clipboard(path_to_copy, is_photo, clipboard).await
+                                && status.text() == saved_message
+                            {
+                                let error = fl!(I18N, "capture-copy-error", error = error);
+                                status.set_text(&format!("{saved_message}\n{error}"));
                             }
                         });
                     }
