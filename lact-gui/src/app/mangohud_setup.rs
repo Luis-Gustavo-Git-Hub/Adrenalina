@@ -2000,6 +2000,7 @@ pub fn apply_game_launch_preferences(
         let backup_dir = data_dir(home).join(format!("game-profiles-{}", timestamp()));
         let mut backups = Vec::new();
         let mut found = false;
+        let mut profile_usage = std::collections::BTreeMap::new();
         for path in configs {
             let (mut root, shortcut_bytes) = load_steam_launch_config(&path, target)?;
             let apps = object_at_mut(
@@ -2174,7 +2175,6 @@ pub fn apply_game_launch_preferences(
 
             let managed_profile_active = has_adrenalina_launch_settings(&merged);
             let mut profile_file_changed = false;
-            let mut removed_profile = false;
             let persisted_launch_options = if managed_profile_active {
                 profile_file_changed = write_steam_launch_profile(
                     home,
@@ -2187,14 +2187,6 @@ pub fn apply_game_launch_preferences(
                 )?;
                 steam_launch_profile_pointer(&target.title)
             } else {
-                removed_profile = remove_steam_launch_profile(
-                    home,
-                    flatpak,
-                    &target.title,
-                    app_id,
-                    &backup_dir,
-                    &mut backups,
-                )?;
                 merged.clone()
             };
 
@@ -2249,10 +2241,26 @@ pub fn apply_game_launch_preferences(
                     ));
                 }
                 changed += 1;
-            } else if game_profile_changed || profile_file_changed || removed_profile {
+            } else if game_profile_changed || profile_file_changed {
                 changed += 1;
             }
+            profile_usage
+                .entry(flatpak)
+                .and_modify(|active| *active |= managed_profile_active)
+                .or_insert(managed_profile_active);
             found = true;
+        }
+        // A profile can be shared by several Steam accounts. Keep it available
+        // until all of their launch options have been saved and verified.
+        for (flatpak, _) in profile_usage.into_iter().filter(|(_, active)| !active) {
+            remove_steam_launch_profile(
+                home,
+                flatpak,
+                &target.title,
+                app_id,
+                &backup_dir,
+                &mut backups,
+            )?;
         }
         if !backups.is_empty() {
             write_undo_manifest(&backup_dir, &backups)?;
