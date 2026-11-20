@@ -65,6 +65,7 @@ finish-args:
   - --filesystem=~/.var/app/com.valvesoftware.Steam/.local/share/Steam/userdata:rw
   - --filesystem=~/.config/heroic/GamesConfig:rw
   - --filesystem=~/.config/MangoHud:create
+  - --filesystem=~/.config/Adrenalina:create
   - --filesystem=~/.var/app/com.valvesoftware.Steam/.config:rw
   - --filesystem=~/.var/app/com.valvesoftware.Steam/config:rw
   - --filesystem=~/.config/vkBasalt:create
