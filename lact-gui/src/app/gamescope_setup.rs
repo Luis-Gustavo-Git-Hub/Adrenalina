@@ -743,7 +743,13 @@ pub fn ensure_bundle(home: &Path, launcher: &str, flatpak: bool) -> Result<Strin
         if script.exists() {
             let existing = fs::read(&script).map_err(|error| error.to_string())?;
             if existing != NATIVE_WRAPPER {
-                if existing != PREVIOUS_NATIVE_WRAPPER {
+                let previous_mutter_wrapper = String::from_utf8_lossy(NATIVE_WRAPPER).replace(
+                    "org.gnome.Mutter.DisplayConfig",
+                    "org.freedesktop.Mutter.DisplayConfig",
+                );
+                if existing != PREVIOUS_NATIVE_WRAPPER
+                    && existing != previous_mutter_wrapper.as_bytes()
+                {
                     return Err(format!("{} já existe e foi preservado.", script.display()));
                 }
                 let timestamp = std::time::SystemTime::now()
@@ -1268,7 +1274,9 @@ mod tests {
         };
         assert_eq!(
             steam_session_gamescope_arguments(profile).unwrap(),
-            ["-w", "1920", "-h", "1080", "-W", "1920", "-H", "1080", "-f"]
+            [
+                "-w", "1920", "-h", "1080", "-W", "1920", "-H", "1080", "-f", "--force-grab-cursor",
+            ]
         );
         let launcher = String::from_utf8_lossy(STEAM_SESSION);
         assert!(launcher.contains("gamescope_args=(\"$@\")"));
