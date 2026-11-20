@@ -375,7 +375,6 @@ impl<'a> Handler {
 
         tokio::task::spawn_local(async move {
             // Keep the active profile fixed until the transaction finishes.
-            let _edit = edit;
             let confirmed = tokio::select! {
                 () = tokio::time::sleep(Duration::from_secs(apply_timer)) => {
                     info!("no confirmation received, reverting settings");
@@ -411,6 +410,11 @@ impl<'a> Handler {
             match handler.confirm_config_tx.try_borrow_mut() {
                 Ok(mut guard) => *guard = None,
                 Err(err) => error!("{err}"),
+            }
+            drop(edit);
+            if let Some(tx) = handler.profile_watcher_tx.borrow().as_ref() {
+                // A process may have started or exited while the switch was blocked.
+                let _ = tx.try_send(ProfileWatcherCommand::Update);
             }
         });
 
