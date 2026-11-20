@@ -48,13 +48,13 @@ use std::{
     },
     path::{Path, PathBuf},
     rc::Rc,
-    sync::LazyLock,
+    sync::{Arc, LazyLock},
     time::{Duration, Instant},
 };
 use tokio::{
     process::Command,
     select,
-    sync::{RwLock, RwLockReadGuard, mpsc, oneshot},
+    sync::{Mutex, OwnedMutexGuard, RwLock, RwLockReadGuard, mpsc, oneshot},
     task::JoinHandle,
     time::sleep,
 };
@@ -105,6 +105,7 @@ type ProfileHoldSnapshot = Rc<RefCell<Option<(Option<Rc<str>>, bool)>>>;
 pub struct Handler {
     pub config: Rc<RwLock<Config>>,
     gpu_controllers: Rc<RwLock<BTreeMap<String, DynGpuController>>>,
+    gpu_config_edit: Arc<Mutex<()>>,
     confirm_config_tx: Rc<RefCell<Option<oneshot::Sender<ConfirmCommand>>>>,
     pub config_last_saved: Rc<Cell<Instant>>,
     profile_watcher_tx: Rc<RefCell<Option<mpsc::Sender<ProfileWatcherCommand>>>>,
@@ -205,6 +206,7 @@ impl<'a> Handler {
         let handler = Self {
             gpu_controllers: Rc::new(RwLock::new(controllers)),
             config: Rc::new(RwLock::new(config)),
+            gpu_config_edit: Arc::new(Mutex::new(())),
             confirm_config_tx: Rc::new(RefCell::new(None)),
             config_last_saved: Rc::new(Cell::new(Instant::now())),
             profile_watcher_tx: Rc::new(RefCell::new(None)),
@@ -314,16 +316,11 @@ impl<'a> Handler {
         id: String,
         f: F,
     ) -> anyhow::Result<u64> {
-        if self
-            .confirm_config_tx
-            .try_borrow_mut()
-            .map_err(|err| anyhow!("{err}"))?
-            .is_some()
-        {
-            return Err(anyhow!(
-                "There is an unconfirmed configuration change pending"
-            ));
-        }
+        let edit = self
+            .gpu_config_edit
+            .clone()
+            .try_lock_owned()
+            .context("A GPU configuration change is already in progress")?;
 
         let (previous_config, apply_timer) = {
             let config = self.config.read().await;
@@ -344,7 +341,7 @@ impl<'a> Handler {
                     .await
                     .gpus_mut()?
                     .insert(id.clone(), new_config);
-                self.wait_config_confirm(id, previous_config, apply_timer)?;
+                self.wait_config_confirm(id, previous_config, apply_timer, edit)?;
 
                 Ok(apply_timer)
             }
@@ -366,6 +363,7 @@ impl<'a> Handler {
         id: String,
         previous_config: GpuConfig,
         apply_timer: u64,
+        edit: OwnedMutexGuard<()>,
     ) -> anyhow::Result<()> {
         let (tx, rx) = oneshot::channel();
         *self
@@ -376,54 +374,37 @@ impl<'a> Handler {
         let handler = self.clone();
 
         tokio::task::spawn_local(async move {
-            let controller = handler
-                .controller_by_id(&id)
-                .await
-                .expect("GPU controller disappeared");
-
-            tokio::select! {
+            // Keep the active profile fixed until the transaction finishes.
+            let _edit = edit;
+            let confirmed = tokio::select! {
                 () = tokio::time::sleep(Duration::from_secs(apply_timer)) => {
                     info!("no confirmation received, reverting settings");
+                    false
+                }
+                result = rx => matches!(result, Ok(ConfirmCommand::Confirm)),
+            };
 
-                    let mut config_guard = handler.config.write().await;
-                    match config_guard.gpus_mut() {
+            if confirmed {
+                info!("saving updated config");
+                if let Err(err) = handler.config.read().await.save(&handler.config_last_saved) {
+                    error!("{err:#}");
+                }
+            } else {
+                {
+                    let mut config = handler.config.write().await;
+                    match config.gpus_mut() {
                         Ok(gpus) => {
-                            gpus.insert(id, previous_config.clone());
+                            gpus.insert(id.clone(), previous_config.clone());
                         }
-                        Err(err) => {
-                            error!("could not revert config: {err}") ;
-                        }
-                    }
-
-                    if let Err(err) = controller.apply_config(&previous_config).await {
-                        error!("could not revert settings: {err:#}");
+                        Err(err) => error!("could not revert config: {err}"),
                     }
                 }
-                result = rx => {
-                    match result {
-                        Ok(ConfirmCommand::Confirm) => {
-                            info!("saving updated config");
-
-                            if let Err(err) = handler.config.read().await.save(&handler.config_last_saved) {
-                                error!("{err:#}");
-                            }
-                        }
-                        Ok(ConfirmCommand::Revert) | Err(_) => {
-                            let mut config_guard = handler.config.write().await;
-                            match config_guard.gpus_mut() {
-                                Ok(gpus) => {
-                                    gpus.insert(id, previous_config.clone());
-                                }
-                                Err(err) => {
-                                    error!("could not revert config: {err}") ;
-                                }
-                            }
-
-                            if let Err(err) = controller.apply_config(&previous_config).await {
-                                error!("could not revert settings: {err:#}");
-                            }
-                        }
-                    }
+                let restored = match handler.controller_by_id(&id).await {
+                    Ok(controller) => controller.apply_config(&previous_config).await,
+                    Err(err) => Err(err),
+                };
+                if let Err(err) = restored {
+                    error!("could not revert settings: {err:#}");
                 }
             }
 
@@ -941,6 +922,10 @@ impl<'a> Handler {
     }
 
     pub(super) async fn set_current_profile(&self, name: Option<Rc<str>>) -> anyhow::Result<()> {
+        let edit = self
+            .gpu_config_edit
+            .try_lock()
+            .context("Finish the pending GPU settings change before switching profiles")?;
         let mut activation_hook = None;
         let mut deactivation_hook = None;
         {
@@ -962,6 +947,8 @@ impl<'a> Handler {
         self.config.write().await.current_profile = name;
 
         self.apply_current_config().await?;
+
+        drop(edit);
 
         if let Some(deactivated) = &deactivation_hook {
             run_hook_command(deactivated).await?;
