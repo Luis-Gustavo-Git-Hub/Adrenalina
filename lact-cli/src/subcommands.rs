@@ -129,7 +129,7 @@ pub async fn stats(ctx: CliContext<'_>) -> Result<()> {
             match stats.fan.control_mode {
                 Some(FanControlMode::Curve) => "Curve",
                 Some(FanControlMode::Static) => "Static",
-                None => panic!("Invalid fan control config"),
+                None => "Active (mode unavailable)",
             }
         } else {
             "Automatic"
